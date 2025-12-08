@@ -104,7 +104,7 @@ export function optimizePresetQuality(preset, quality = 0.5) {
  * @param {number} quality - 质量等级 0-1
  * @returns {Object}
  */
-export function loadOptimizedPreset(name, quality = 0.5) {
+export function loadOptimizedPreset(name, quality =1.0) {
   const preset = loadPreset(name);
   return optimizePresetQuality(preset, quality);
 }

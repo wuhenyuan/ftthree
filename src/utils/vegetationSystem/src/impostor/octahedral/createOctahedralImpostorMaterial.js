@@ -30,7 +30,7 @@ export function createOctahedralImpostorMaterial(parameters) {
   atlas.albedo.minFilter = THREE.LinearMipmapLinearFilter;
   atlas.albedo.magFilter = THREE.LinearFilter;
   atlas.albedo.generateMipmaps = true;
-  atlas.albedo.colorSpace = THREE.SRGBColorSpace;  // sRGB because we manually gamma-encoded in shader
+  atlas.albedo.colorSpace = THREE.LinearSRGBColorSpace;  // Texture data is Linear, avoid double gamma correction
   atlas.albedo.anisotropy = 16;  // 提高各向异性过滤
   atlas.albedo.needsUpdate = true;
 

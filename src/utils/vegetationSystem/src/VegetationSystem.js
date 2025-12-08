@@ -354,14 +354,6 @@ export default class VegetationSystem {
   }
 
   handleWorkerTaskResult(payload) {
-    console.log('[VegetationSystem] handleWorkerTaskResult called:', {
-      hasPayload: !!payload,
-      useWorker: this.config.useWorker,
-      layerId: payload?.layerId,
-      done: payload?.done,
-      batchCount: payload?.batch?.count
-    });
-    
     if (!payload || !this.config.useWorker) {
       console.warn('[VegetationSystem] Ignoring worker result - payload or useWorker is false');
       return;
@@ -372,7 +364,6 @@ export default class VegetationSystem {
       return;
     }
     if (payload.batch?.count) {
-      console.log('[VegetationSystem] Consuming worker batch:', payload.batch.count, 'instances');
       this.consumeWorkerBatch(layer, payload.batch);
     }
     if (payload.done) {

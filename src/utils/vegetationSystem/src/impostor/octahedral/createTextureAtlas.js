@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { computeObjectBoundingSphere } from './computeObjectBoundingSphere';
 import { hemiOctaGridToDir, octaGridToDir } from './octahedronUtils';
-import { atlasFragmentShader, atlasVertexShader } from './shaderChunks';
+import { atlasClearFragmentShader, atlasClearVertexShader, atlasFragmentShader, atlasVertexShader } from './shaderChunks';
 
 const sharedCamera = new THREE.OrthographicCamera();
 const sharedSphere = new THREE.Sphere();
@@ -165,7 +165,45 @@ function setupRenderer(renderer, atlasSize) {
   renderer.setClearAlpha(0);
   renderer.setClearColor(0x000000, 0);
 
+  // Fix: Clear atlas with neutral values to prevent mipmap bleeding
+  clearAtlas(renderer, renderTarget);
+
   return { renderTarget, textures, oldState };
+}
+
+/**
+ *
+ */
+function clearAtlas(renderer, renderTarget) {
+  const fullScreenQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.RawShaderMaterial({
+    vertexShader: atlasClearVertexShader,
+    fragmentShader: atlasClearFragmentShader,
+    uniforms: {
+      roughness: { value: 1.0 }, // Default background roughness
+      metalness: { value: 0.0 }, // Default background metalness
+    },
+    depthTest: false,
+    depthWrite: false,
+    glslVersion: THREE.GLSL3
+  }));
+  fullScreenQuad.frustumCulled = false;
+
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  // Save state
+  const currentRenderTarget = renderer.getRenderTarget();
+  const currentScissorTest = renderer.getScissorTest();
+
+  renderer.setRenderTarget(renderTarget);
+  renderer.setScissorTest(false); // Disable scissor to clear full target
+  renderer.render(fullScreenQuad, camera);
+
+  // Restore state
+  renderer.setRenderTarget(currentRenderTarget);
+  renderer.setScissorTest(currentScissorTest);
+  
+  fullScreenQuad.geometry.dispose();
+  fullScreenQuad.material.dispose();
 }
 
 /**

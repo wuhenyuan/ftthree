@@ -219,9 +219,8 @@ if (vSpritesWeight.x >=  test) {
 
 vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
 
-// Brightness compensation for impostor to match LOD0 appearance
-// This compensates for the slight darkening that occurs in the impostor pipeline
-blendedColor.rgb *= 1.7;
+// Brightness compensation removed to match original model color
+// blendedColor.rgb *= 1.5;
 
 if (blendedColor.a <= alphaClamp) discard;
 
@@ -352,9 +351,38 @@ void main() {
 
         gOrm = vec4(ambientOcclusion, roughnessFactor, metalnessFactor, 1.0);
     } else {
-        gNormalDepth = vec4( 0.0 );
+        // Fix: Use (0.5, 0.5, 1.0) which unpacks to (0, 0, 1) [Tangent Space Z].
+        // This prevents the "glassy" look caused by the previous (0,0,0) normal.
+        gNormalDepth = vec4( 0.5, 0.5, 1.0, 0.0 );
+        
         gOrm = vec4( 1.0, roughness, metalness, 0.0 );
     }
+}
+`;
+
+export const atlasClearVertexShader = /* glsl */`
+precision highp float;
+in vec3 position;
+void main() {
+    gl_Position = vec4( position, 1.0 );
+}
+`;
+
+export const atlasClearFragmentShader = /* glsl */`
+precision highp float;
+layout(location = 0) out vec4 gAlbedo;
+layout(location = 1) out vec4 gNormalDepth;
+layout(location = 2) out vec4 gOrm;
+
+uniform float roughness;
+uniform float metalness;
+
+void main() {
+    gAlbedo = vec4( 0.0 );
+    // Flat Normal (0,0,1) encoded as (0.5, 0.5, 1.0)
+    gNormalDepth = vec4( 0.5, 0.5, 1.0, 0.0 );
+    // AO=1, Roughness=material, Metalness=material
+    gOrm = vec4( 1.0, roughness, metalness, 0.0 );
 }
 `;
 

@@ -1,4 +1,4 @@
-export default{
+export default {
     "environment": {
         "lightIconVisible": true,
         "simple3DMode": {
@@ -115,8 +115,8 @@ export default{
                 "bloomTint": "#ffffff",
                 "bloomMaxBrightness": 1,
                 "groundTint": "#000",
-                "aerialPerspectiveEnabled": false,
-                "modelAerialPerspectiveEnable": false,
+                "aerialPerspectiveEnabled": true,
+                "modelAerialPerspectiveEnable": true,
                 "multiScatteringFactor": 1,
                 "rayleighExponentialDistribution": 5,
                 "rayleighScatteringScale": 0.0331,
@@ -126,7 +126,7 @@ export default{
                 "mieAnisotropy": 0.8
             },
             "cloud": {
-                "enableCloud": false,
+                "enableCloud": true,
                 "useAdvancedProperties": true,
                 "cloudQuality": 1,
                 "cloudAltitude": 1500,
@@ -198,7 +198,7 @@ export default{
             "ssrOpacity": 0.8,
             "ssrDistance": 0,
             "ssrThickness": 0,
-            "gtaoEnabled": false,
+            "gtaoEnabled": true,
             "gtaoRadius": 0.29,
             "gtaoIntensity": 1,
             "gtaoSamples": 16,
@@ -382,7 +382,7 @@ export default{
                     "samples": 0
                 },
                 "gtao": {
-                    "enable": false,
+                    "enable": true,
                     "radius": 0.29,
                     "intensity": 1,
                     "samples": 16,
