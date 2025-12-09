@@ -91,8 +91,8 @@ class VegetationProxy extends BaseProxy {
 
     // 场景初始化阶段，等加载完再初始化（对齐投影的时机）
     if (this.app?.sceneInitializing && this.app?.eventsManger) {
-      // 先消费一次加载回调，避免阻塞场景loading进度
-      this._flushPendingComplete();
+      // 注意：不在这里调用 _flushPendingComplete()，等系统初始化完成后再调用
+      // 这样可以确保回调接收到完整初始化的 proxy 实例
       this._registerSceneLoading();
       return;
     }
@@ -208,8 +208,13 @@ class VegetationProxy extends BaseProxy {
 
   _flushPendingComplete() {
     if (typeof this._pendingComplete === 'function') {
-      this._pendingComplete(this);
-      this._pendingComplete = null;
+      try {
+        this._pendingComplete(this);
+      } catch (error) {
+        console.error('[VegetationProxy] Error in complete callback:', error);
+      } finally {
+        this._pendingComplete = null;
+      }
     }
   }
 

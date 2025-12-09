@@ -11,8 +11,6 @@ const frag = /* glsl */ `
 #include <logdepthbuf_pars_fragment>
 #include <clipping_planes_pars_fragment>
 
-
-
 varying vec2 vUv;
 uniform sampler2D tDepth;
 uniform float nearClip;
