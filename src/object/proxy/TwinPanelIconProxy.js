@@ -91,16 +91,19 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
    */
   setContent(params) {
     this.iconDisplayType = params.iconDisplayType;
-    this.componentDom = params.componentDom;
-    this.width = params.width;
-    this.height = params.height;
-    if (this.node.backgroundElement) {
-      this.node.setCssStyle(this.node.backgroundElement, {
-        width: `${this.width}px`,
-        height: `${this.height}px`
-      });
+    // 若已存在dom 且只更新位置，则不重新赋值dom（用于手工线自主漫游）
+    if (!(this.componentDom && params.isNeedUpdatePosition)) {
+      this.componentDom = params.componentDom;
+      this.width = params.width;
+      this.height = params.height;
+      if (this.node.backgroundElement) {
+        this.node.setCssStyle(this.node.backgroundElement, {
+          width: `${this.width}px`,
+          height: `${this.height}px`
+        });
+      }
+      if (this.iconDisplayType === 'dom') this.node?.createCss3d(this?.node.createElenemt());
     }
-    if (this.iconDisplayType === 'dom') this.node?.createCss3d(this?.node.createElenemt());
     super.setContent(params);
     this.childComponentName = params.childComponentName;
   }
