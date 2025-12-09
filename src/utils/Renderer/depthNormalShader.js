@@ -4,9 +4,12 @@ const frag = /* glsl */ `
 #include <common>
 #include <packing>
 #include <uv_pars_fragment>
-#include <map_pars_fragment>
+// 自定义 map uniform，不依赖 USE_MAP define
+uniform sampler2D map;
+uniform mat3 mapTransform;
 #include <alphamap_pars_fragment>
-#include <alphatest_pars_fragment>
+// 自定义 alphaTest uniform，不依赖 USE_ALPHATEST define
+uniform float alphaTest;
 #include <alphahash_pars_fragment>
 #include <logdepthbuf_pars_fragment>
 #include <clipping_planes_pars_fragment>
@@ -15,6 +18,8 @@ varying vec2 vUv;
 uniform sampler2D tDepth;
 uniform float nearClip;
 uniform float farClip;
+// 用于标记是否启用 alpha 测试（通过 uniform 控制，避免 shader 重编译）
+uniform bool useAlphaTest;
 // 是否输出法线
 #ifdef OUTPUT_NORMAL
 varying vec3  vNormalOutput;
@@ -39,9 +44,16 @@ void main() {
 	#if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
 		diffuseColor.a = opacity;
 	#endif
-	#include <map_fragment>
+	
+	// 自定义 map 采样：使用 vUv 而不是 vMapUv，通过 useAlphaTest uniform 控制
+	if (useAlphaTest) {
+		vec4 sampledDiffuseColor = texture2D( map, vUv );
+		diffuseColor *= sampledDiffuseColor;
+		// Alpha 测试
+		if ( diffuseColor.a < alphaTest ) discard;
+	}
+	
 	#include <alphamap_fragment>
-	#include <alphatest_fragment>
 	#include <alphahash_fragment>
 	#include <logdepthbuf_fragment>
 	float fragCoordZ = 0.5 * vHighPrecisionZW[0] / vHighPrecisionZW[1] + 0.5;
@@ -82,6 +94,9 @@ const vert = /* glsl */ `
 #include <logdepthbuf_pars_vertex>
 #include <clipping_planes_pars_vertex>
 
+// 手动声明 vUv，确保与 fragment shader 匹配
+varying vec2 vUv;
+
 #ifdef OUTPUT_NORMAL
 varying vec3 vNormalOutput;
 varying float vInstanceMatrixDeterminant;
@@ -90,6 +105,8 @@ varying float vInstanceMatrixDeterminant;
 varying vec2 vHighPrecisionZW;
 void main() {
 	#include <uv_vertex>
+	// 手动赋值 vUv，确保始终有值
+	vUv = uv;
 	#include <skinbase_vertex>
 	#ifdef USE_DISPLACEMENTMAP
 		#include <beginnormal_vertex>
@@ -142,6 +159,10 @@ const depthNormalShader = {
     },
     alphaTest: {
       value: 0
+    },
+    // 用于控制是否启用 alpha 测试，避免依赖 defines 导致 shader 重编译
+    useAlphaTest: {
+      value: false
     },
     displacementMap: {
       value: null

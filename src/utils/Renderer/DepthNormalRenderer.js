@@ -26,9 +26,19 @@ import depthNormalShader from './depthNormalShader';
 import { _materialNeedUpdate } from '../../events';
 
 // Impostor 顶点着色器所需的 shader chunks
+// 简化版：只计算顶点投影，但计算 UV 和权重用于 alpha 剔除
 const impostorDepthParsVertex = /* glsl */`
 uniform mat4 transform;
 uniform float spritesPerSide;
+
+// Impostor varyings 用于 fragment shader 的 alpha 剔除
+flat varying vec4 vSpritesWeight;
+flat varying vec2 vSprite1;
+flat varying vec2 vSprite2;
+flat varying vec2 vSprite3;
+varying vec2 vSpriteUV1;
+varying vec2 vSpriteUV2;
+varying vec2 vSpriteUV3;
 
 vec2 encodeDirection(vec3 direction) {
   #ifdef EZ_USE_HEMI_OCTAHEDRON
@@ -42,6 +52,22 @@ vec2 encodeDirection(vec3 direction) {
   }
   return enc * 0.5 + 0.5;
   #endif
+}
+
+vec3 decodeDirection(vec2 gridIndex, vec2 spriteCountMinusOne) {
+  vec2 gridUV = gridIndex / spriteCountMinusOne;
+  #ifdef EZ_USE_HEMI_OCTAHEDRON
+  vec3 position = vec3(gridUV.x - gridUV.y, 0.0, -1.0 + gridUV.x + gridUV.y);
+  position.y = 1.0 - abs(position.x) - abs(position.z);
+  #else
+  vec2 f = gridUV * 2.0 - 1.0;
+  vec3 position = vec3(f.x, f.y, 1.0 - abs(f.x) - abs(f.y));
+  float t = clamp(-position.z, 0.0, 1.0);
+  position.x += position.x >= 0.0 ? -t : t;
+  position.y += position.y >= 0.0 ? -t : t;
+  position.z += t;
+  #endif
+  return normalize(position);
 }
 
 void computePlaneBasis(vec3 normal, out vec3 tangent, out vec3 bitangent) {
@@ -59,6 +85,18 @@ vec3 projectVertex(vec3 normal, vec3 pos) {
   computePlaneBasis(normal, x, y);
   return x * pos.x + y * pos.y;
 }
+
+void computeSpritesWeight(vec2 gridFract) {
+  vSpritesWeight = vec4(min(1.0 - gridFract.x, 1.0 - gridFract.y), abs(gridFract.x - gridFract.y), min(gridFract.x, gridFract.y), ceil(gridFract.x - gridFract.y));
+}
+
+vec2 projectToPlaneUV(vec3 normal, vec3 tangent, vec3 bitangent, vec3 cameraPosition, vec3 viewDir) {
+  float denom = dot(viewDir, normal);
+  float t = -dot(cameraPosition, normal) / denom;
+  vec3 hit = cameraPosition + viewDir * t;
+  vec2 uv = vec2(dot(tangent, hit), dot(bitangent, hit));
+  return uv + 0.5;
+}
 `;
 
 const impostorDepthVertex = /* glsl */`
@@ -73,6 +111,31 @@ vec3 cameraPosLocal = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
 
 vec3 cameraDir = normalize(cameraPosLocal);
 vec3 projectedVertex = projectVertex(cameraDir, position);
+vec3 viewDirLocal = normalize(projectedVertex - cameraPosLocal);
+
+// 计算 sprite 选择和 UV 用于 alpha 剔除
+vec2 grid = encodeDirection(cameraDir) * spritesMinusOne;
+vec2 gridFloor = min(floor(grid), spritesMinusOne);
+vec2 gridFract = fract(grid);
+
+computeSpritesWeight(gridFract);
+
+vSprite1 = gridFloor;
+vSprite2 = min(vSprite1 + mix(vec2(0.0, 1.0), vec2(1.0, 0.0), vSpritesWeight.w), spritesMinusOne);
+vSprite3 = min(vSprite1 + vec2(1.0), spritesMinusOne);
+
+vec3 spriteNormal1 = decodeDirection(vSprite1, spritesMinusOne);
+vec3 spriteNormal2 = decodeDirection(vSprite2, spritesMinusOne);
+vec3 spriteNormal3 = decodeDirection(vSprite3, spritesMinusOne);
+
+vec3 planeX1, planeY1, planeX2, planeY2, planeX3, planeY3;
+computePlaneBasis(spriteNormal1, planeX1, planeY1);
+computePlaneBasis(spriteNormal2, planeX2, planeY2);
+computePlaneBasis(spriteNormal3, planeX3, planeY3);
+
+vSpriteUV1 = projectToPlaneUV(spriteNormal1, planeX1, planeY1, cameraPosLocal, viewDirLocal);
+vSpriteUV2 = projectToPlaneUV(spriteNormal2, planeX2, planeY2, cameraPosLocal, viewDirLocal);
+vSpriteUV3 = projectToPlaneUV(spriteNormal3, planeX3, planeY3, cameraPosLocal, viewDirLocal);
 
 vec4 mvPosition = vec4(projectedVertex, 1.0);
 
@@ -94,6 +157,63 @@ const depthShader = {
   vertexShader: /* glsl */ ``,
   fragmentShader: /* glsl */ ``
 };
+
+// Impostor 深度渲染的 fragment shader 参数和 alpha 剔除逻辑
+const impostorDepthParsFragment = /* glsl */`
+// Impostor 深度渲染的 varyings
+flat varying vec4 vSpritesWeight;
+flat varying vec2 vSprite1;
+flat varying vec2 vSprite2;
+flat varying vec2 vSprite3;
+varying vec2 vSpriteUV1;
+varying vec2 vSpriteUV2;
+varying vec2 vSpriteUV3;
+
+uniform float spritesPerSide;
+uniform float alphaClamp;
+
+vec2 getUV(vec2 uv_f, vec2 frame, float frame_size) {
+  vec2 uv = frame_size * (frame + clamp(uv_f, vec2(0.0), vec2(1.0)));
+  return uv;
+}
+`;
+
+const impostorDepthMapFragment = /* glsl */`
+// Impostor alpha 剔除：采样多个 sprite 并根据 alphaClamp 剔除
+float spriteSize = 1.0 / spritesPerSide;
+
+vec2 uv1 = getUV(vSpriteUV1, vSprite1, spriteSize);
+vec2 uv2 = getUV(vSpriteUV2, vSprite2, spriteSize);
+vec2 uv3 = getUV(vSpriteUV3, vSprite3, spriteSize);
+
+vec4 sprite1, sprite2, sprite3;
+float test = 1.0 - alphaClamp;
+
+if (vSpritesWeight.x >= test) {
+  sprite1 = texture2D(map, uv1);
+  if (sprite1.a <= alphaClamp) discard;
+  sprite2 = texture2D(map, uv2);
+  sprite3 = texture2D(map, uv3);
+} else if (vSpritesWeight.y >= test) {
+  sprite2 = texture2D(map, uv2);
+  if (sprite2.a <= alphaClamp) discard;
+  sprite1 = texture2D(map, uv1);
+  sprite3 = texture2D(map, uv3);
+} else if (vSpritesWeight.z >= test) {
+  sprite3 = texture2D(map, uv3);
+  if (sprite3.a <= alphaClamp) discard;
+  sprite1 = texture2D(map, uv1);
+  sprite2 = texture2D(map, uv2);
+} else {
+  sprite1 = texture2D(map, uv1);
+  sprite2 = texture2D(map, uv2);
+  sprite3 = texture2D(map, uv3);
+}
+
+vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
+if (blendedColor.a <= alphaClamp) discard;
+diffuseColor *= blendedColor;
+`;
 
 const DEPTH_CLEAR_COLOR = new Color(0xff0000);
 const NORMAL_CLEAR_COLOR = new Color(0x7777ff);
@@ -360,7 +480,15 @@ export default class DepthNormalRenderer extends EventDispatcher {
           cachedMaterial.isMeshDepthMaterial = true;
 
           cachedMaterial.defines = { ...material.defines };
-          cachedMaterial.uniforms = { ...material.uniforms };
+          // 深拷贝 uniforms，确保每个缓存材质有独立的 uniform 对象
+          cachedMaterial.uniforms = {};
+          Object.keys(material.uniforms).forEach(uniformKey => {
+            const src = material.uniforms[uniformKey];
+            // 拷贝 value，避免共享引用
+            cachedMaterial.uniforms[uniformKey] = {
+              value: src.value?.clone ? src.value.clone() : src.value
+            };
+          });
           // this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
           this.currentmaterialCache[key] = cachedMaterial;
@@ -445,6 +573,33 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.map = objectMaterial.map;
       result.displacementMap = objectMaterial.displacementMap;
       ensureTextureChannels(result);
+
+      // 同步 map 和 alphaTest 到 uniforms，这对 ShaderMaterial 是必需的
+      if (result.uniforms) {
+        const hasMapAndAlphaTest = objectMaterial.map && objectMaterial.alphaTest > 0;
+        
+        // 同步 useAlphaTest uniform
+        if (result.uniforms.useAlphaTest !== undefined) {
+          result.uniforms.useAlphaTest.value = hasMapAndAlphaTest;
+        }
+        
+        // 同步 map uniform
+        if (result.uniforms.map !== undefined) {
+          result.uniforms.map.value = objectMaterial.map;
+        }
+        
+        // 同步 alphaTest uniform
+        if (result.uniforms.alphaTest !== undefined) {
+          result.uniforms.alphaTest.value = objectMaterial.alphaTest || 0;
+        }
+        
+        // 同步 mapTransform uniform（如果贴图有 matrix）
+        if (result.uniforms.mapTransform !== undefined && objectMaterial.map?.matrix) {
+          result.uniforms.mapTransform.value.copy(objectMaterial.map.matrix);
+        }
+        
+        result.uniformsNeedUpdate = true;
+      }
 
       result.clippingPlanes = objectMaterial.clippingPlanes ?? null;
       result.clipIntersection = objectMaterial.clipIntersection;
@@ -549,6 +704,18 @@ export default class DepthNormalRenderer extends EventDispatcher {
       const storedSource = _depthSourceMaterialMap.get(material);
       const sourceUniforms = storedSource?.uniforms ?? sourceMaterial.uniforms;
       shader.uniforms = ensureTransformUniforms(shader.uniforms, sourceUniforms);
+      
+      // 确保 alpha 测试相关的 uniforms 存在
+      if (!shader.uniforms.map) {
+        shader.uniforms.map = sourceUniforms?.map ?? { value: null };
+      }
+      if (!shader.uniforms.alphaTest) {
+        shader.uniforms.alphaTest = sourceUniforms?.alphaTest ?? { value: 0 };
+      }
+      if (!shader.uniforms.useAlphaTest) {
+        shader.uniforms.useAlphaTest = sourceUniforms?.useAlphaTest ?? { value: false };
+      }
+      
       material.uniforms = shader.uniforms;
 
       // Impostor（八面体）深度材质：注入自定义顶点着色器
@@ -576,6 +743,20 @@ export default class DepthNormalRenderer extends EventDispatcher {
           '#include <project_vertex>',
           impostorDepthVertex
         );
+
+        // 注入 impostor fragment shader 的 alpha 剔除逻辑
+        // 添加 impostor 所需的 varyings 和 uniforms
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <clipping_planes_pars_fragment>',
+          `#include <clipping_planes_pars_fragment>\n${impostorDepthParsFragment}`
+        );
+
+        // 替换自定义的 alpha 测试代码为 impostor 的 alpha 剔除逻辑
+        // 直接替换 "if (useAlphaTest)" 代码块
+        const alphaTestPattern = /\/\/ 自定义 map 采样[\s\S]*?\n\s*if \(useAlphaTest\)[\s\S]*?\n\s*\}/;
+        if (alphaTestPattern.test(shader.fragmentShader)) {
+          shader.fragmentShader = shader.fragmentShader.replace(alphaTestPattern, impostorDepthMapFragment);
+        }
       }
 
       // 注意：InstancedMesh2 的 shader 代码注入由 InstancedMesh2 自己的 _onBeforeCompile 处理
