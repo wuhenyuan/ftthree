@@ -117,6 +117,8 @@ export default class LayerProxy extends BaseProxy {
     const { sceneInitializing } = this.app;
     let objects = [];
     const _complete = obj => {
+      if (obj._signCompleted) return;
+      if (!obj._signCompleted) obj._signCompleted = true;
       currentCount++;
       if (!sceneInitializing) {
         if (obj) this.add(obj);
