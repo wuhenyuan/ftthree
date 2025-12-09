@@ -1,9 +1,24 @@
+/* eslint-disable prefer-const */
 /* eslint-disable no-use-before-define */
 import * as THREE from 'three';
 
 const isNode = typeof window === 'undefined';
 
-const assetUrl = relativePath => new URL(relativePath, import.meta.url).href;
+const normalizeBase = base => (base.endsWith('/') ? base : `${base}/`);
+const resolveBase = () => {
+  if (isNode) {
+    return './assets/assets/scene/vegetation/';
+  }
+  // const win = typeof window !== 'undefined' ? window : {};
+  // const publicPath = win?.app?.publicPath ?? win.__VEGETATION_PUBLIC_PATH ?? '';
+  const publicPath = 'http://10.0.3.243:60034/';
+  if (publicPath && typeof publicPath === 'string') {
+    return `${normalizeBase(publicPath)}version-test/assets/scene/vegetation/`;
+  }
+  return './assets/assets/scene/vegetation/';
+};
+const assetUrl = relativePath =>
+  `${normalizeBase(resolveBase())}${relativePath.replace(/^\/+/, '')}`;
 
 let birchAo;
 let birchColor;
@@ -26,57 +41,30 @@ let aspenLeaves;
 let oakLeaves;
 let pineLeaves;
 
-if (!isNode) {
-  birchAo = assetUrl('./assets/bark/birch_ao_1k.jpg');
-  birchColor = assetUrl('./assets/bark/birch_color_1k.jpg');
-  birchNormal = assetUrl('./assets/bark/birch_normal_1k.jpg');
-  birchRoughness = assetUrl('./assets/bark/birch_roughness_1k.jpg');
+birchAo = assetUrl('bark/birch_ao_1k.jpg');
+birchColor = assetUrl('bark/birch_color_1k.jpg');
+birchNormal = assetUrl('bark/birch_normal_1k.jpg');
+birchRoughness = assetUrl('bark/birch_roughness_1k.jpg');
 
-  oakAo = assetUrl('./assets/bark/oak_ao_1k.jpg');
-  oakColor = assetUrl('./assets/bark/oak_color_1k.jpg');
-  oakNormal = assetUrl('./assets/bark/oak_normal_1k.jpg');
-  oakRoughness = assetUrl('./assets/bark/oak_roughness_1k.jpg');
+oakAo = assetUrl('bark/oak_ao_1k.jpg');
+oakColor = assetUrl('bark/oak_color_1k.jpg');
+oakNormal = assetUrl('bark/oak_normal_1k.jpg');
+oakRoughness = assetUrl('bark/oak_roughness_1k.jpg');
 
-  pineAo = assetUrl('./assets/bark/pine_ao_1k.jpg');
-  pineColor = assetUrl('./assets/bark/pine_color_1k.jpg');
-  pineNormal = assetUrl('./assets/bark/pine_normal_1k.jpg');
-  pineRoughness = assetUrl('./assets/bark/pine_roughness_1k.jpg');
+pineAo = assetUrl('bark/pine_ao_1k.jpg');
+pineColor = assetUrl('bark/pine_color_1k.jpg');
+pineNormal = assetUrl('bark/pine_normal_1k.jpg');
+pineRoughness = assetUrl('bark/pine_roughness_1k.jpg');
 
-  willowAo = assetUrl('./assets/bark/willow_ao_1k.jpg');
-  willowColor = assetUrl('./assets/bark/willow_color_1k.jpg');
-  willowNormal = assetUrl('./assets/bark/willow_normal_1k.jpg');
-  willowRoughness = assetUrl('./assets/bark/willow_roughness_1k.jpg');
+willowAo = assetUrl('bark/willow_ao_1k.jpg');
+willowColor = assetUrl('bark/willow_color_1k.jpg');
+willowNormal = assetUrl('bark/willow_normal_1k.jpg');
+willowRoughness = assetUrl('bark/willow_roughness_1k.jpg');
 
-  ashLeaves = assetUrl('./assets/leaves/ash_color.png');
-  aspenLeaves = assetUrl('./assets/leaves/aspen_color.png');
-  oakLeaves = assetUrl('./assets/leaves/oak_color.png');
-  pineLeaves = assetUrl('./assets/leaves/pine_color.png');
-} else {
-  birchAo = './assets/bark/birch_ao_1k.jpg';
-  birchColor = './assets/bark/birch_color_1k.jpg';
-  birchNormal = './assets/bark/birch_normal_1k.jpg';
-  birchRoughness = './assets/bark/birch_roughness_1k.jpg';
-
-  oakAo = './assets/bark/oak_ao_1k.jpg';
-  oakColor = './assets/bark/oak_color_1k.jpg';
-  oakNormal = './assets/bark/oak_normal_1k.jpg';
-  oakRoughness = './assets/bark/oak_roughness_1k.jpg';
-
-  pineAo = './assets/bark/pine_ao_1k.jpg';
-  pineColor = './assets/bark/pine_color_1k.jpg';
-  pineNormal = './assets/bark/pine_normal_1k.jpg';
-  pineRoughness = './assets/bark/pine_roughness_1k.jpg';
-
-  willowAo = './assets/bark/willow_ao_1k.jpg';
-  willowColor = './assets/bark/willow_color_1k.jpg';
-  willowNormal = './assets/bark/willow_normal_1k.jpg';
-  willowRoughness = './assets/bark/willow_roughness_1k.jpg';
-
-  ashLeaves = './assets/leaves/ash_color.png';
-  aspenLeaves = './assets/leaves/aspen_color.png';
-  oakLeaves = './assets/leaves/oak_color.png';
-  pineLeaves = './assets/leaves/pine_color.png';
-}
+ashLeaves = assetUrl('leaves/ash_color.png');
+aspenLeaves = assetUrl('leaves/aspen_color.png');
+oakLeaves = assetUrl('leaves/oak_color.png');
+pineLeaves = assetUrl('leaves/pine_color.png');
 
 const textureLoader = isNode ? null : new THREE.TextureLoader();
 const placeholderTexture = new THREE.DataTexture(

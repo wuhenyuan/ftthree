@@ -1070,12 +1070,12 @@ export default class VegetationSystem {
     if (!anomalies.length) {
       return;
     }
-    console.warn(
-      `[VegetationSystem] Worker LOD 异常: "${layer.name}" 近距离实例仍在 impostor（impostorDistance=${impostorDistance})`,
-      {
-        samples: anomalies
-      }
-    );
+    // console.warn(
+    //   `[VegetationSystem] Worker LOD 异常: "${layer.name}" 近距离实例仍在 impostor（impostorDistance=${impostorDistance})`,
+    //   {
+    //     samples: anomalies
+    //   }
+    // );
     layer.workerLodDebugLogged = true;
   }
 

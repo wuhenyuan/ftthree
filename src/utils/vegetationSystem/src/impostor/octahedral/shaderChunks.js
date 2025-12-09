@@ -175,7 +175,7 @@ float ezMetalnessSample = 1.0;
 #endif
 `;
 
-export const impostorMapFragment = /* glsl */`
+export const impostorMapFragment = /* glsl */ `
 float spriteSize = 1.0 / spritesPerSide;
 
 vec2 uv1 = getUV(vSpriteUV1, vSprite1, spriteSize);
@@ -220,7 +220,7 @@ if (vSpritesWeight.x >=  test) {
 vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
 
 // Brightness compensation removed to match original model color
-// blendedColor.rgb *= 1.5;
+blendedColor.rgb *= 1.8;
 
 if (blendedColor.a <= alphaClamp) discard;
 

@@ -250,3 +250,4 @@ export default class PointHelper extends BaseHelper {
     this.node.clear();
   }
 }
+ 
