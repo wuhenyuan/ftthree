@@ -650,7 +650,16 @@ export default class VegetationSystem {
       return;
     }
 
+    // Worker 活跃时不处理，等待 Worker 返回数据
+    if (layer.workerTaskActive) {
+      return;
+    }
+
     const total = layer.scatterInstances.length;
+    if (total === 0) {
+      return;
+    }
+
     const start = layer.spawnCursor;
     const end = Math.min(start + batchSize, total);
 

@@ -121,6 +121,7 @@ const ProxyMappingType = {
   guassianSplat: 'GaussianSplattingV2',
   gaussianSplattingV2: 'GaussianSplattingV2',
   vegetation: 'Vegetation',
+  vegetationinstance: 'VegetationInstance',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
   twinPanelIcon: 'TwinPanelIcon',
@@ -186,7 +187,8 @@ const NodeMappingType = {
   periodictable: 'Periodictable',
   weather2: 'Weather2',
   PolygonFace: 'PolygonFace',
-  vegetation: 'Vegetation'
+  vegetation: 'Vegetation',
+  vegetationinstance: 'VegetationInstance'
 };
 
 /**

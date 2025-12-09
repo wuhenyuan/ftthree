@@ -1,18 +1,21 @@
-import BaseProxy from './BaseProxy';
+import LayerProxy from './LayerProxy';
 import { _sceneLoadingEvent } from '../../events';
 import VegetationSystemManager from '../../utils/vegetationSystem/src/VegetationSystemManager';
 import ConfigValidator from '../../utils/vegetationSystem/src/validation/ConfigValidator';
+import VegetationInstanceProxy from './VegetationInstanceProxy';
 
 /**
+ * 植被图层代理 - 继承 LayerProxy 以支持对单棵树的独立控制
  * 一个 Proxy 对应一个 layer，支持扁平配置结构。
  * Manager 只维护一个 VegetationSystem，按 layerId 动态增删层。
  */
-class VegetationProxy extends BaseProxy {
+class VegetationLayerProxy extends LayerProxy {
   static type = 'Vegetation';
 
   constructor(app, params = {}) {
     super(app, params);
     this.isVegetation = true;
+    this.isVegetationLayer = true;
 
     // 提取 layer 配置(支持扁平和嵌套两种格式)
     this.layerConfig = this.extractLayerConfig(params);
@@ -29,6 +32,10 @@ class VegetationProxy extends BaseProxy {
     this._sceneLoadingHandler = null;
 
     this.system = null; // VegetationSystem 实例(由 Manager 托管)
+
+    // 单棵树实例代理的 Map: instanceId -> VegetationInstanceProxy
+    this.instanceProxies = new Map();
+
     this.ensureNode(params);
   }
 
@@ -42,18 +49,18 @@ class VegetationProxy extends BaseProxy {
     // 优先使用新的扁平格式
     if (params.presets || params.scatter || params.lod || params.impostor) {
       const config = {};
-      
+
       // 只有当 presets 存在且不为 null 时才设置
       if (params.presets && Array.isArray(params.presets) && params.presets.length > 0) {
         config.presets = params.presets;
       }
       // 如果 presets 为 null 或空数组，完全不设置，让系统使用默认值
-      
+
       config.scatter = params.scatter || { enabled: false };
       config.lod = params.lod || {};
       config.impostor = params.impostor || {};
       config.visibility = params.visibility || {};
-      
+
       return config;
     }
 
@@ -117,7 +124,10 @@ class VegetationProxy extends BaseProxy {
         suggestions.forEach(s => console.info(`  💡 ${s}`));
       }
     } catch (error) {
-      console.error(`[VegetationProxy] Configuration validation failed for layer "${this.layerId}":`, error.message);
+      console.error(
+        `[VegetationProxy] Configuration validation failed for layer "${this.layerId}":`,
+        error.message
+      );
       // 继续执行但记录错误,允许系统尝试初始化
     }
 
@@ -154,7 +164,107 @@ class VegetationProxy extends BaseProxy {
     if (this.node?.markReady) {
       this.node.markReady();
     }
+    // 创建实例代理
+    this._createInstanceProxies();
     this._flushPendingComplete();
+  }
+
+  /**
+   * 为每个植被实例创建代理
+   * @private
+   */
+  _createInstanceProxies() {
+    if (!this.system) {
+      console.warn('[VegetationLayerProxy] _createInstanceProxies: system is null');
+      return;
+    }
+
+    const layerState = this.system.layerStates?.get(this.layerId);
+    if (!layerState) {
+      console.warn(`[VegetationLayerProxy] Layer state not found for layerId: ${this.layerId}`);
+      return;
+    }
+
+    // 清空旧的实例代理
+    this._clearInstanceProxies();
+
+    // 获取所有实例引用
+    const { instanceReferences, scatterInstances } = layerState;
+    if (!instanceReferences || instanceReferences.size === 0) {
+      // 如果实例引用为空，检查是否还在生成中
+      if (!layerState.spawnComplete) {
+        // spawn 还未完成，等待 spawn 完成后再创建
+        this._scheduleInstanceProxyCreation();
+        return;
+      }
+      // spawn 完成但没有实例（可能配置问题），正常返回
+      console.info(
+        `[VegetationLayerProxy] No instances for layer "${this.layerId}" (scatterInstances: ${scatterInstances?.length || 0})`
+      );
+      return;
+    }
+
+    // 为每个实例创建代理
+    instanceReferences.forEach((reference, instanceId) => {
+      this._createSingleInstanceProxy(instanceId, reference, scatterInstances);
+    });
+
+    console.info(
+      `[VegetationLayerProxy] Created ${this.instanceProxies.size} instance proxies for layer "${this.layerId}"`
+    );
+  }
+
+  /**
+   * 创建单个实例代理
+   * @private
+   */
+  _createSingleInstanceProxy(instanceId, reference, scatterInstances) {
+    // 查找对应的散布实例数据
+    const scatterData = scatterInstances?.find(inst => inst.id === instanceId);
+
+    // 生成规范的实例 ID：layerId_instance_索引
+    const proxyId = `${this.layerId}_instance_${instanceId}`;
+
+    const instanceProxy = new VegetationInstanceProxy(this.app, {
+      id: proxyId,
+      name: `VegetationInstance_${instanceId}`,
+      layerProxy: this,
+      preset: reference.preset,
+      reference,
+      instanceIndex: instanceId, // 保留原始索引
+      position: scatterData?.position,
+      quaternion: scatterData?.rotation,
+      scale: scatterData?.scale
+    });
+
+    this._registerInstanceProxy(proxyId, instanceProxy);
+  }
+
+  /**
+   * 延迟创建实例代理（等待 spawn 完成）
+   * @private
+   */
+  _scheduleInstanceProxyCreation() {
+    if (this._instanceCreationScheduled) return;
+    this._instanceCreationScheduled = true;
+
+    const checkAndCreate = () => {
+      const layerState = this.system?.layerStates?.get(this.layerId);
+      if (!layerState) {
+        this._instanceCreationScheduled = false;
+        return;
+      }
+
+      if (layerState.spawnComplete) {
+        this._instanceCreationScheduled = false;
+        this._createInstanceProxies();
+      } else {
+        // 继续等待
+        requestAnimationFrame(checkAndCreate);
+      }
+    };
+
+    requestAnimationFrame(checkAndCreate);
   }
 
   disposeSystem() {
@@ -168,15 +278,11 @@ class VegetationProxy extends BaseProxy {
     }
   }
 
-  remove() {
-    this.disposeSystem();
-  }
-
   ensureNode(params = {}) {
     if (!this.node) {
       this.createNode({
         type: 'vegetation',
-        name: params?.name || 'VegetationProxy',
+        name: params?.name || 'VegetationLayerProxy',
         id: params?.id
       });
       if (this.node?.markPending) {
@@ -510,7 +616,7 @@ class VegetationProxy extends BaseProxy {
 
     Object.assign(this.layerConfig, partialConfig);
     const manager = VegetationSystemManager.getInstance(this.app);
-    
+
     try {
       await manager.registerLayer(this.layerId, this.layerConfig);
     } catch (error) {
@@ -528,10 +634,15 @@ class VegetationProxy extends BaseProxy {
       return;
     }
 
+    // 清空旧的实例代理
+    this._clearInstanceProxies();
+
     const manager = VegetationSystemManager.getInstance(this.app);
-    
+
     try {
       await manager.registerLayer(this.layerId, this.layerConfig);
+      // 重建完成后重新创建实例代理
+      this._scheduleInstanceProxyCreation();
       console.info(`[VegetationProxy] Layer "${this.layerId}" rebuilt successfully`);
     } catch (error) {
       console.error('[VegetationProxy] Failed to rebuild layer:', error);
@@ -592,6 +703,122 @@ class VegetationProxy extends BaseProxy {
     return stats?.layers?.[this.layerId] || null;
   }
 
+  // ==================== 实例管理方法 ====================
+
+  /**
+   * 通过实例 ID 获取单棵树的代理
+   * @param {string} instanceId - 实例 ID（格式：layerId_instance_索引）
+   * @returns {VegetationInstanceProxy|undefined}
+   */
+  getInstance(instanceId) {
+    return this.instanceProxies.get(instanceId);
+  }
+
+  /**
+   * 通过索引获取单棵树的代理
+   * @param {number} index - 实例索引（0, 1, 2, ...）
+   * @returns {VegetationInstanceProxy|undefined}
+   */
+  getInstanceByIndex(index) {
+    const proxyId = `${this.layerId}_instance_${index}`;
+    return this.instanceProxies.get(proxyId);
+  }
+
+  /**
+   * 获取所有实例代理
+   * @returns {Map<string, VegetationInstanceProxy>}
+   */
+  getAllInstances() {
+    return this.instanceProxies;
+  }
+
+  /**
+   * 遍历所有实例
+   * @param {Function} callback - 回调函数 (instanceProxy, instanceId) => void
+   */
+  forEachInstance(callback) {
+    this.instanceProxies.forEach(callback);
+  }
+
+  /**
+   * 获取实例数量
+   * @returns {number}
+   */
+  getInstanceCount() {
+    return this.instanceProxies.size;
+  }
+
+  /**
+   * 注册实例代理（由 VegetationSystem 回调调用）
+   * @param {string} instanceId
+   * @param {VegetationInstanceProxy} instanceProxy
+   */
+  _registerInstanceProxy(instanceId, instanceProxy) {
+    this.instanceProxies.set(instanceId, instanceProxy);
+    // 将实例加入 children（继承自 LayerProxy）
+    if (instanceProxy && !this.children.includes(instanceProxy)) {
+      this.add(instanceProxy);
+    }
+  }
+
+  /**
+   * 注销实例代理
+   * @param {string} instanceId
+   */
+  _unregisterInstanceProxy(instanceId) {
+    const proxy = this.instanceProxies.get(instanceId);
+    if (proxy) {
+      this.instanceProxies.delete(instanceId);
+      // 从 children 中移除
+      const index = this.children.indexOf(proxy);
+      if (index !== -1) {
+        this.children.splice(index, 1);
+      }
+    }
+  }
+
+  /**
+   * 清空所有实例代理
+   */
+  _clearInstanceProxies() {
+    this.instanceProxies.forEach((proxy, id) => {
+      this._unregisterInstanceProxy(id);
+    });
+    this.instanceProxies.clear();
+  }
+
+  // ==================== 覆盖 LayerProxy 方法 ====================
+
+  /**
+   * 覆盖 visible setter，同步到所有实例
+   */
+  set visible(value) {
+    super.visible = value;
+    // 同步到植被系统的可见性（如果需要）
+    // 实例的可见性由父类 LayerProxy 的 visible setter 自动传递给 children
+  }
+
+  get visible() {
+    return super.visible;
+  }
+
+  /**
+   * 覆盖 remove 方法，清理实例
+   */
+  remove() {
+    this._clearInstanceProxies();
+    this.disposeSystem();
+  }
+
+  /**
+   * 覆盖 removeFromParent
+   */
+  removeFromParent() {
+    this._clearInstanceProxies();
+    this.disposeSystem();
+    super.removeFromParent();
+  }
+
   // ==================== 辅助方法 ====================
 
   _ensureScatter() {
@@ -600,4 +827,7 @@ class VegetationProxy extends BaseProxy {
   }
 }
 
-export default VegetationProxy;
+// 兼容旧的导出名称
+export { VegetationLayerProxy as default, VegetationLayerProxy };
+// 保留旧名称别名
+export const VegetationProxy = VegetationLayerProxy;

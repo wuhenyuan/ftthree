@@ -211,7 +211,61 @@ export default class InstancedMeshAdapter {
 
     const matrix = this.tmpMatrix.compose(position, rotation, scale);
     entry.lod0.setMatrixAt(reference.index, matrix);
+    entry.lod0.instanceMatrix.needsUpdate = true;
     this.tmpMatrix.identity();
+  }
+
+  /**
+   * 设置实例的可见性
+   * @param {object} reference - { preset, lod, index }
+   * @param {boolean} visible - 是否可见
+   */
+  setInstanceVisibility(reference, visible) {
+    const entry = this.presets.get(reference.preset);
+    if (!entry || !entry.lod0) {
+      return;
+    }
+
+    try {
+      // InstancedMesh2 支持 setVisibilityAt 方法
+      if (typeof entry.lod0.setVisibilityAt === 'function') {
+        entry.lod0.setVisibilityAt(reference.index, visible);
+      } else if (typeof entry.lod0.setActiveAt === 'function') {
+        // 备用方案：使用 setActiveAt
+        entry.lod0.setActiveAt(reference.index, visible);
+      } else if (!visible) {
+        // 最后备用：通过 scale 控制可见性
+        const zeroScale = this.tmpMatrix.makeScale(0, 0, 0);
+        entry.lod0.setMatrixAt(reference.index, zeroScale);
+        entry.lod0.instanceMatrix.needsUpdate = true;
+        this.tmpMatrix.identity();
+      }
+    } catch (error) {
+      console.warn('[InstancedMeshAdapter] Failed to set instance visibility:', error);
+    }
+  }
+
+  /**
+   * 获取实例的位置
+   * @param {object} reference - { preset, lod, index }
+   * @param {Vector3} target - 目标向量
+   * @returns {Vector3|null}
+   */
+  getInstancePosition(reference, target) {
+    const entry = this.presets.get(reference.preset);
+    if (!entry || !entry.lod0) {
+      return null;
+    }
+
+    try {
+      if (typeof entry.lod0.getPositionAt === 'function') {
+        entry.lod0.getPositionAt(reference.index, target);
+        return target;
+      }
+    } catch (error) {
+      console.warn('[InstancedMeshAdapter] Failed to get instance position:', error);
+    }
+    return null;
   }
 
   freeInstance(reference) {

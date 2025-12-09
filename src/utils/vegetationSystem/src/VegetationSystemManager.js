@@ -1,3 +1,5 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable jsdoc/require-returns */
 import VegetationSystem from './VegetationSystem';
 
 /**
@@ -22,6 +24,7 @@ class VegetationSystemManager {
 
   /**
    * 获取或创建唯一的 VegetationSystem。
+   *
    * @param {object} options
    * @param {object} options.app
    * @param {object} options.scene
@@ -73,9 +76,12 @@ class VegetationSystemManager {
 
   /**
    * 注册一个 layer，更新系统配置；首次注册时触发 init。
+   *
+   * @param layerId
+   * @param layerConfig
    */
   async registerLayer(layerId, layerConfig = {}) {
-    const entry = this.entry;
+    const { entry } = this;
     if (!entry) {
       throw new Error('[VegetationSystemManager] registerLayer failed: no system exists');
     }
@@ -91,9 +97,11 @@ class VegetationSystemManager {
 
   /**
    * 注销 layer；若无剩余 layer 且引用为 0，则释放系统。
+   *
+   * @param layerId
    */
   async unregisterLayer(layerId) {
-    const entry = this.entry;
+    const { entry } = this;
     if (!entry) {
       return;
     }
@@ -109,7 +117,7 @@ class VegetationSystemManager {
    * 释放系统引用；配合 unregisterLayer 使用。
    */
   releaseSystem() {
-    const entry = this.entry;
+    const { entry } = this;
     if (!entry) {
       return;
     }
@@ -123,7 +131,7 @@ class VegetationSystemManager {
    * 获取系统统计信息。
    */
   getStats() {
-    const entry = this.entry;
+    const { entry } = this;
     if (!entry || !entry.system) {
       return null;
     }
@@ -152,6 +160,7 @@ class VegetationSystemManager {
         entry.system.update(delta);
       }
     });
+    // eslint-disable-next-line no-param-reassign
     entry.updateRegistered = true;
   }
 
@@ -174,6 +183,9 @@ class VegetationSystemManager {
 
   /**
    * 提示 scene/camera/renderer 不匹配。
+   *
+   * @param entry
+   * @param options
    */
   warnIfMismatch(entry, options) {
     if (options.scene && entry.scene !== options.scene) {
