@@ -248,7 +248,7 @@ class GroupNode extends BaseNode {
   updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
-    if (!this.parent) return;
+    if (!this.parent && this.__children?.[0].type !== 'VisualBox') return;
 
     const unionBox = this.saveGroupLocalMatrix();
 
