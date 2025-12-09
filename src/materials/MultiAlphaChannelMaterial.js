@@ -31,7 +31,8 @@ const chunk = {
           vec2 uv;
           vec4 tex1Color;
           if (intensity > 0.01) {
-              tex0Color = texture2D(alphaMap, vAlphaMapUv); 
+              tex0Color = texture2D(alphaMap, vAlphaMapUv);
+              tex0Color = vec4(tex0Color.rgb*tex0Color.a, tex0Color.a);
               tex0Color = mix(vec4(1.,1.,1.,1.), tex0Color, mapIntensity0);
               a = (tex0Color.x*0.2126+tex0Color.y*0.7152+tex0Color.z*0.0722); 
               // a = tex0Color.g; 
@@ -55,9 +56,11 @@ const chunk = {
     intensity: { value: 2.0 }, // 整体强度 [0,10]
     mapIntensity0: { value: 1.0 }, // 主图强度
     mapIntensity1: { value: 1.0 }, // 副图强度
-    speed: { value: 1 }, // 旋转速度 [0,5]
+    rotationSpeed: { value: 1 }, // [-5,5]
+    offsetXSpeed: { value: 0 }, // [-5,5]
+    offsetYSpeed: { value: 0 }, // [-5,5]
     density: { value: 1 }, // 通道1密度
-    density1: { value: 4 }   // 通道2密度
+    density1: { value: 4 } // 通道2密度
   }
 };
 
@@ -70,11 +73,10 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this._uniforms = null;
     this.textureLoader = new TextureLoader();
     this.setup(parameters);
-
+    this.name = 'MultiAlphaChannelMaterial';
     this.depthWrite = false;
 
-
-    ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
+    // ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
   }
 
   onBeforeCompile(shader) {
@@ -95,25 +97,48 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     if (this._uniforms) {
       if (this.alphaMap1 !== undefined) this._uniforms.alphaMap1.value = this.alphaMap1;
       if (this.intensity !== undefined) this._uniforms.intensity.value = this.intensity;
-      if (this.speed !== undefined) this._uniforms.speed.value = this.speed;
+      if (this.rotationSpeed !== undefined) this._uniforms.rotationSpeed.value = this.rotationSpeed;
+      if (this.offsetXSpeed !== undefined) this._uniforms.offsetXSpeed.value = this.offsetXSpeed;
+      if (this.offsetYSpeed !== undefined) this._uniforms.offsetYSpeed.value = this.offsetYSpeed;
       if (this.density !== undefined) this._uniforms.density.value = this.density;
       if (this.density1 !== undefined) this._uniforms.density1.value = this.density1;
 
       if (this._uniforms.alphaMap1.value) {
-        this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.speed.value;
+        if (!this._uniforms.rotationSpeed.value) {
+          this._uniforms.alphaMap1.value.rotation = 0;
+        } else {
+          this._uniforms.alphaMap1.value.rotation +=
+            (0.016 / 5) * this._uniforms.rotationSpeed.value;
+        }
+        if (!this._uniforms.offsetXSpeed.value) {
+          this._uniforms.alphaMap1.value.offset.x = 0;
+        } else {
+          this._uniforms.alphaMap1.value.offset.x +=
+            (0.016 / 5) * this._uniforms.offsetXSpeed.value;
+        }
+
+        if (!this._uniforms.offsetYSpeed.value) {
+          this._uniforms.alphaMap1.value.offset.y = 0;
+        } else {
+          this._uniforms.alphaMap1.value.offset.y +=
+            (0.016 / 5) * this._uniforms.offsetYSpeed.value;
+        }
 
         this._uniforms.alphaMap1.value.center.set(0.5, 0.5);
-        this._uniforms.alphaMap1.value.repeat.set(
-          this._uniforms.density1.value,
-          this._uniforms.density1.value
-        );
-        
+        // this._uniforms.alphaMap1.value.repeat.set(
+        //   this._uniforms.density1.value,
+        //   this._uniforms.density1.value
+        // );
+
         const m4 = ObjectUtils.utilsUpdateUvTransform(this._uniforms.alphaMap1.value);
         this._uniforms.m_4.value.copy(m4);
       }
 
-      if (this._uniforms.alphaMap.value)
-        this._uniforms.alphaMap.value.repeat.set(this._uniforms.density.value, this._uniforms.density.value);
+      // if (this._uniforms.alphaMap.value)
+      // this._uniforms.alphaMap.value.repeat.set(
+      //   this._uniforms.density.value,
+      //   this._uniforms.density.value
+      // );
     }
   }
 
@@ -121,28 +146,33 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this.color.set(data.color || chunk.uniforms.color.value);
     const alphaUrl = data.alphaMap || alpha0;
     const alpha1url = data.alphaMap1 || alpha1;
-    
+
     const t = await this.textureLoader.loadAsync(alphaUrl);
-    t.wrapS = WrapMapping.repeat;
-    t.wrapT = WrapMapping.repeat;
-    t.anisotropy = 16;
-    // t.needsUpdate = true;
-    this.alphaMap = t;
-    
- 
+    if (!BaseUtils.isValid(this.alphaMap) || data.alphaMap) {
+      t.wrapS = WrapMapping.repeat;
+      t.wrapT = WrapMapping.repeat;
+      t.anisotropy = 16;
+      this.alphaMap = t;
+    }
+
     const t1 = await this.textureLoader.load(alpha1url);
-    t1.wrapS = WrapMapping.repeat;
-    t1.wrapT = WrapMapping.repeat;
-    this.alphaMap1 = t1;
-    t1.anisotropy = 16;
-    // t1.needsUpdate = true;
+    if (!BaseUtils.isValid(this.alphaMap1) || data.alphaMap1) {
+      t1.wrapS = WrapMapping.repeat;
+      t1.wrapT = WrapMapping.repeat;
+      this.alphaMap1 = t1;
+      t1.anisotropy = 16;
+    }
 
     this.needsUpdate = true;
 
     if (!BaseUtils.isValid(this.intensity))
       this.intensity = data.intensity || chunk.uniforms.intensity.value;
-    if (!BaseUtils.isValid(this.speed))
-      this.speed = data.speed || chunk.uniforms.speed.value;
+    if (!BaseUtils.isValid(this.rotationSpeed))
+      this.rotationSpeed = data.rotationSpeed || chunk.uniforms.rotationSpeed.value;
+    if (!BaseUtils.isValid(this.offsetXSpeed))
+      this.offsetXSpeed = data.offsetXSpeed || chunk.uniforms.offsetXSpeed.value;
+    if (!BaseUtils.isValid(this.offsetYSpeed))
+      this.offsetYSpeed = data.offsetYSpeed || chunk.uniforms.offsetYSpeed.value;
     if (!BaseUtils.isValid(this.density))
       this.density = data.density || chunk.uniforms.density.value;
     if (!BaseUtils.isValid(this.density1))
