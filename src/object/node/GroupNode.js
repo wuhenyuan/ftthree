@@ -168,7 +168,7 @@ class GroupNode extends BaseNode {
     object.groupParent = this;
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (object.isNode) {
-      ObjectUtils.utilsSetBoxLocal(object);
+      if (!object.isIndustrialModelNode && !object.isIndustrialUnitNode) ObjectUtils.utilsSetBoxLocal(object);
       if (needsUpdatePosition) {
         // 新增节点更新组原点
         this.updatePosition();
@@ -248,7 +248,7 @@ class GroupNode extends BaseNode {
   updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
-    if (!this.parent && this.__children?.[0].type !== 'VisualBox') return;
+    if (!this.parent && !this.isIndustrialUnitNode && this.__children?.[0].type !== 'VisualBox') return;
 
     const unionBox = this.saveGroupLocalMatrix();
 
@@ -337,8 +337,9 @@ class GroupNode extends BaseNode {
   }
 
   set visible(value) {
+    if (this._visible === value) return;
     super.visible = !!value;
-    if (this.__children) {
+    if (this.__children && this.__children.length) {
       const bh = this.__children.find(o => o.isBoxHelper);
       if (bh) bh.visible = !!value;
     }
