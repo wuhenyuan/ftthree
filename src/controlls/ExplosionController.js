@@ -84,7 +84,7 @@ class ExplosionController extends BaseController {
       debugUniformSlots: false,
       debugItemBoxes: false,
       // base/lid config (optional)
-      baseName: 'SM_2', // 名称匹配为基地（固定不动）
+      baseName: 'SM_0', // 名称匹配为基地（固定不动）
       lidName: 'SM_1', // 名称匹配为盖子（首先移走）
       // level0 box size adjustment
       level0BoxScale: 2.0, // level0 包围盒尺寸缩放系数
@@ -1614,7 +1614,7 @@ class ExplosionController extends BaseController {
 
       panelData.push({
         name: nodeId || '',
-        twinId: pid || '',
+        twinId: proxy.equipmentId || pid || '',
         value: item.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
@@ -1769,7 +1769,7 @@ class ExplosionController extends BaseController {
 
           panelData.push({
             name: nodeId || '',
-            twinId: pid || '',
+            twinId: proxy.equipmentId || pid || '',
             value: item.indexInLevel || 0,
             visible: true,
             isNeedCreate: true,
@@ -1800,7 +1800,7 @@ class ExplosionController extends BaseController {
 
           panelData.push({
             name: nodeId || '',
-            twinId: pid || '',
+            twinId: proxy.equipmentId || pid || '',
             value: item.indexInLevel || 0,
             visible: true,
             isNeedCreate: true,
@@ -1827,15 +1827,18 @@ class ExplosionController extends BaseController {
       alignedZ // z对齐
     );
 
+    // 设备id
+    const equipmentId = centerItem.object.userData?.equipmentId;
+
     // 判断 centerItem 是否已经存在于 panelData 中
     const existsInPanel = panelData.some(
-      item => item.twinId === centerPid || item.node === centerItem.object
+      item => item.twinId === equipmentId || item.node === centerItem.object
     );
 
     if (!existsInPanel) {
       panelData.unshift({
         name: centerNodeId || '',
-        twinId: centerPid || '',
+        twinId: centerProxy.equipmentId || centerPid || '',
         value: centerItem.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
@@ -1896,7 +1899,7 @@ class ExplosionController extends BaseController {
       const position = this._currentCameraTarget || centerItem.targetPoint.toArray();
       planeData.data.push({
         name: this.root.name || '',
-        twinId: MathTool.generateUUID() || '',
+        twinId: centerProxy.equipmentId || MathTool.generateUUID() || '',
         value: centerItem.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
@@ -1945,6 +1948,7 @@ class ExplosionController extends BaseController {
    * @param {'during'|'after'} [options.childrenTiming='after'] - 子级爆炸触发时机。
    * @param {object} [options.childrenOptions] - 传递给子级爆炸的选项。
    * @param {THREE.Vector3} [options.targetOverride] - 覆盖父级目标中心（世界坐标）。
+   * @param options.rotate
    * @returns {Promise<void>} 完成时的 Promise。
    */
   async explodeItem(
@@ -2654,6 +2658,7 @@ class ExplosionController extends BaseController {
 
   /**
    * 相机后退到能看到所有爆炸后模型的位置
+   *
    * @private
    */
   async _cameraBackToShowAll() {
