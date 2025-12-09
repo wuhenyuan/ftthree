@@ -109,11 +109,15 @@ class BaseProxy extends Base {
     return this._followMouse;
   }
 
+  get equipmentId() {
+    return this.node.userData?.equipmentId;
+  }
+
   /**
    * @description 对象贴合点，默认底部中心贴图
    *
    * @param {Array} point - 要贴合的点
-   * @param {String} fitOrigin - 贴合的原点
+   * @param {string} fitOrigin - 贴合的原点
    */
   fitToPoint(point, fitOrigin) {
     if (!point || !point.length) return;
@@ -133,6 +137,7 @@ class BaseProxy extends Base {
       if (!this.node.userData) this.node.userData = {};
       this.node.userData.__pId = e.id;
       if (this.url) this.node.userData.url = this.url;
+      if (e.equipmentId) this.node.userData.equipmentId = e.equipmentId;
     }
   }
 
@@ -151,7 +156,7 @@ class BaseProxy extends Base {
   async deserialize(data) {
     if (this.node) {
       super.deserialize(data);
-      this.setupUserData({ id: this.id });
+      this.setupUserData({ id: this.id, equipmentId: data.equipmentId });
       this.resetStyle(data.style);
     }
   }
@@ -171,7 +176,6 @@ class BaseProxy extends Base {
   }
 
   resetStyle(data) {
-
     if (this.hasStyle) {
       // 新添加的模型，需要重置样式
       if ((this.node && this.node.isMesh && !data) || data) {
@@ -180,7 +184,6 @@ class BaseProxy extends Base {
           style.reset(data);
         }
       }
-      
     }
   }
 
@@ -347,7 +350,7 @@ class BaseProxy extends Base {
    * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步;默认true
    * @param params.change
    * @param {number} params.speed - 移动的速度; 默认1
-   * @param {String} params.pathIndex - 路径标识
+   * @param {string} params.pathIndex - 路径标识
    */
   moving({ points, loopMode = 'none', isRotate = true, speed = 1, change, pathIndex }) {
     let line;
