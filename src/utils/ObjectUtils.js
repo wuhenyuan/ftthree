@@ -29,6 +29,7 @@ import BaseUtils from './BaseUtils';
 import { _onBeforeRenderEvent } from '../events';
 
 const _v3 = new Vector3();
+const _worldBox = new Box3Mixin();
 
 let _canvas;
 
@@ -402,19 +403,15 @@ class ObjectUtils {
         if (obj.boxLocal) obj.boxLocal = null;
       });
     }
-    // if(object.isGuassianNode){
-    //   if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
-    //     const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
-    //     obj.boxLocal = box;
-    //   }
-    // }
 
-    // 先计算mesh包围盒避免递推时多次重复计算
-    const objs = this.utilsGetObjects(object, o => o.geometry);
-    objs.forEach(obj => {
-      const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
-      obj.boxLocal = box;
-    });
+    // 先计算mesh包围盒避免递推时多次重复计算 工业模型boxLocal在加载过程已经恢复
+    if (!object.isIndustrialModelNode) {
+      const objs = this.utilsGetObjects(object, o => o.geometry);
+      objs.forEach(obj => {
+        const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
+        obj.boxLocal = box;
+      });
+    }
 
     object.traverse(obj => {
       if (obj.userData.boxLocal) {
@@ -468,6 +465,11 @@ class ObjectUtils {
     if (object.isDxfModelNode) {
       return object.boxLocal.clone().applyMatrix4(object.matrixWorld);
     }
+
+    if (object.isIndustrialModelNode) {
+      return _worldBox.copy(object.proxyGroup.boxLocal).applyMatrix4(object.proxyGroup.matrixWorld);
+    }
+
     // 是否兼容内部的变换
     if (isDownwardCompatibility) {
       object.traverse(obj => {
@@ -1636,6 +1638,5 @@ class ObjectUtils {
   }
 }
 
-// window.ObjectUtils = ObjectUtils;
 
 export default ObjectUtils;

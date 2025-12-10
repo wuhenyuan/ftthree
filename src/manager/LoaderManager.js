@@ -62,7 +62,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url, sourceURL = '', size, mergeGlb = false) {
+  load(url, sourceURL = '', workerUrl, size, mergeGlb = false) {
     // debugger;
     let _url = url;
     let extension;
@@ -76,6 +76,8 @@ class LoaderManager {
       cacheKey = url.join('`');
     } else if (_url.indexOf(`base64`) !== -1) {
       extension = 'base64';
+    } else if (_url.includes('|useWorker=true')) {
+      extension = 'glb';
     } else {
       extension = ObjectUtils.utilsGetFileType(sourceURL || _url);
     }
@@ -149,7 +151,7 @@ class LoaderManager {
           rules.rotation = rotation;
           rules.position = position;
         }
-        result = this.glbLoader.addGltfModelAsync(_url, {
+        result = this.glbLoader.addGltfModelAsync(workerUrl || _url, {
           onProgress,
           onLoad,
           onDecrypted,

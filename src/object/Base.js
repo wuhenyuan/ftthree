@@ -22,15 +22,26 @@ export default class Base {
   }
 
   resetProperty(property, data) {
-    if (data[property] !== undefined && data[property] !== this[property])
-      this[property] = data[property];
+    if (data[property] !== undefined) {
+      if (data[property] !== this[property]) {
+        if (property === 'position' || property === 'rotation' || property === 'scale') {
+          const target = this.getTarget();
+          if (!ObjectUtils.utilsFloatEqual(data[property][0], target[property].x, 0.0001) || !ObjectUtils.utilsFloatEqual(data[property][1], target[property].y, 0.0001) || !ObjectUtils.utilsFloatEqual(data[property][2], target[property].z, 0.0001)) {
+            this[property] = data[property];
+          }
+        } else {
+          this[property] = data[property];
+        }
+        
+      }
+    }
   }
 
   deserialize(data) {
     this.resetProperty('position', data);
     this.resetProperty('rotation', data);
     this.resetProperty('scale', data);
-    this.resetProperty('visible', data);
+    if (!(this.isIndustrialUnit && this.app.isSceneEditing)) this.resetProperty('visible', data);
     this.resetProperty('renderOrder', data);
     this.resetProperty('castShadow', data);
     this.resetProperty('receiveShadow', data);
@@ -41,7 +52,7 @@ export default class Base {
    * @param {boolean} value - 是否可见
    */
   set visible(value) {
-    if (!BaseUtils.isBoolean(value) || this._visible === value) return;
+    if (!BaseUtils.isBoolean(value) || this._visible === value || (this.isIndustrialUnit && this.app.isSceneEditing)) return;
     this._visible = !!value;
     let target = this.node;
     if (this.isInstanced && this.node.proxyGroup) {
@@ -317,6 +328,8 @@ export default class Base {
   set rotation(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
+      if (!this._rotation) this._rotation = MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
+      if (ObjectUtils.utilsPointEqual(this._rotation, value)) return;
       const rotation = this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
@@ -330,7 +343,8 @@ export default class Base {
   // 避免暴露后被直接修改
   get rotation() {
     const target = this.getTarget();
-    return this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
+    if (!this._rotation) this._rotation = MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
+    return this._rotation;
   }
 
   /**
@@ -412,6 +426,8 @@ export default class Base {
   set scale(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
+      if (!this._scale) this._scale = target.scale.toArray();
+      if (ObjectUtils.utilsPointEqual(this._scale, value)) return;
       const scale = this._scale || target.scale.toArray();
       target.scale.set(...value);
       this._scale = [...value];

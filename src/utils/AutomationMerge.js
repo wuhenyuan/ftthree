@@ -141,9 +141,7 @@ export default class AutomationMerge {
       material.setValue(i, 'aoMapIntensity', data[i].aoMapIntensity);
     }
 
-
-    if (renderer && material.propertiesTex)
-      renderer.initTexture(material.propertiesTex);
+    if (renderer && material.propertiesTex && window.initTexture) renderer.initTexture(material.propertiesTex);
 
     return material;
   }
@@ -287,7 +285,7 @@ export default class AutomationMerge {
           el.material.roughness = 1;
           el.material.needsUpdate = true;
         }
-        
+
         // 关闭顶点颜色
         el.material.vertexColors = false;
         // 删除透射贴图
@@ -397,7 +395,7 @@ export default class AutomationMerge {
             count: el.position.count,
             itemSize: 2
           };
-          if (el.uv1)  el.uv = el.vu1;
+          if (el.uv1) el.uv = el.vu1;
           el.uv1 = null;
         } else if (!el[`uv${channel}`]) {
           el[`uv${channel}`] = {
@@ -410,7 +408,6 @@ export default class AutomationMerge {
             el.uv = null;
           }
         }
-        
       });
     } else {
       noneMaptransferData.forEach(el => {
@@ -438,6 +435,8 @@ export default class AutomationMerge {
       texturedOrTransparentMeshes.push(mesh);
     });
 
+    const groupBoxLocal = new Box3Mixin();
+
     const lodPending = this.workerPool
       .postMessage({ type: 'execute', noneMaptransferData, industrialRules }, transferList)
       .then(res => {
@@ -460,6 +459,9 @@ export default class AutomationMerge {
           material.name = ObjectUtils.utilsCreateHash();
 
           const mesh = new Mesh(geometry, material);
+
+          this.saveGeometryUserData(geometry);
+
           // 保存包围盒信息
           if (transferData2.boxLocal) {
             mesh.boxLocal = new Box3Mixin(
@@ -472,14 +474,22 @@ export default class AutomationMerge {
             mesh.userData.hasAoMap = aoMap !== null;
           }
 
+          groupBoxLocal.union(mesh.boxLocal);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
           group.add(mesh);
         }
 
         group.name = 'mergeGroup';
         for (let i = 0; i < texturedOrTransparentMeshes.length; i++) {
+          this.saveGeometryUserData(texturedOrTransparentMeshes[i].geometry);
+          groupBoxLocal.union(texturedOrTransparentMeshes[i].boxLocal);
+          texturedOrTransparentMeshes[i].castShadow = true;
+          texturedOrTransparentMeshes[i].receiveShadow = true;
           group.add(texturedOrTransparentMeshes[i]);
         }
 
+        group.boxLocal = groupBoxLocal;
         // eslint-disable-next-line no-const-assign
         transferData2 = null;
         noneMaptransferData = null;
@@ -490,19 +500,33 @@ export default class AutomationMerge {
         // 添加标识
         group.userData = {
           signAutomationMerge: true,
-          sginResetOriginal: true
+          sginResetOriginal: true,
+          boxLocal: [group.boxLocal.min.toArray(), group.boxLocal.max.toArray()]
         };
 
         if (indexdbKey && db) {
           ObjectUtils.utilsGLTFExporter(group, result => {
             // 替换内容
-            db.setIndexDBResult(indexdbKey, result, 'model/gltf');
+            db.setIndexDBResult(indexdbKey.split('|useWorker=true')[0], result, 'model/gltf');
           });
         }
 
         return group;
       });
     return lodPending;
+  }
+
+  static saveGeometryUserData(geometry) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+
+    geometry.userData = {
+      boundingBox: [geometry.boundingBox.min.toArray(), geometry.boundingBox.max.toArray()],
+      boundingSphere: {
+        center: geometry.boundingSphere.center.toArray(),
+        radius: geometry.boundingSphere.radius
+      }
+    };
   }
 
   static deleteUvAttribute(material, geometry) {

@@ -5,7 +5,7 @@ import ChannelColorStrength from './ChannelColorStrength';
 import WaterFlow from './WaterFlow';
 import WaterRippling from './WaterRippling';
 import Water from './Water';
-import Dissolve from './Dissolve';
+// import Dissolve from './Dissolve';
 
 export default class RegisterMaterialPlugin {
   static Plugins = {};
@@ -32,4 +32,4 @@ RegisterMaterialPlugin.addPlugin(ChannelColorStrength);
 RegisterMaterialPlugin.addPlugin(WaterFlow);
 RegisterMaterialPlugin.addPlugin(WaterRippling);
 RegisterMaterialPlugin.addPlugin(Water);
-RegisterMaterialPlugin.addPlugin(Dissolve);
+// RegisterMaterialPlugin.addPlugin(Dissolve);

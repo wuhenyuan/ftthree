@@ -20,7 +20,7 @@ export default class SceneModelSwitcher {
 
     
     const SceneModelSwitcherLoading = res => {
-      console.log(res);
+      // console.log(res);
       if (loading) loading(res);
       if (res.progress === 1) {
         this.owner.app.off(_sceneLoadingEvent.type, 'SceneModelSwitcher');

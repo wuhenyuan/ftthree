@@ -8,7 +8,8 @@ import {
   Matrix4,
   InstancedBufferAttribute,
   BufferGeometry,
-  BufferAttribute
+  BufferAttribute,
+  MathUtils
 } from 'three';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import BaseNode from './BaseNode';
@@ -115,155 +116,6 @@ export default class ModelNode extends BaseNode {
     this.animationType = type;
   }
 
-  // getInstance2() {
-  //   const { model } = this;
-  //   if (this.instance) {
-  //     return this.instance;
-  //   }
-  //   const instancedGroup = new Group();
-  //   instancedGroup.isInstancedGroup = true;
-
-  //   // const isJointAnimation = this.animationType === AnimationType.Joint;
-  //   const isJointAnimation = false; // 引用模型都按飞动画处理
-
-  //   const wMatrix = this.matrix.clone();
-  //   new Matrix4().decompose(this.position, this.quaternion, this.scale);
-  //   this.updateMatrixWorld(true);
-  //   let g;
-
-  //   model.updateMatrixWorld(true);
-
-  //   const mergeObj = {};
-  //   const mtlObj = {};
-  //   model.traverse(el => {
-  //     if (el.isMesh) {
-  //       if (isJointAnimation) {
-  //         if (!el.originGeometry) el.originGeometry = el.geometry.clone();
-  //         g = el.originGeometry;
-  //       } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-  //       g.computeBoundingBox();
-
-  //       // 删除所有uv1
-  //       g.deleteAttribute(`uv1`);
-  //       g.deleteAttribute(`uv2`);
-
-  //       if (!mergeObj[el.material.id]) mergeObj[el.material.id] = [];
-  //       mergeObj[el.material.id].push(g);
-  //       this.getInstance2Material(el.material);
-  //       mtlObj[el.material.id] = el.material;
-  //     }
-  //   });
-
-  //   const geometries = new Map();
-  //   // 同材质先合并
-  //   Object.keys(mergeObj).forEach(key => {
-  //     let geo;
-  //     if (mergeObj[key].length > 1) {
-  //       geo = mergeGeometries(mergeObj[key]);
-  //     } else {
-  //       // eslint-disable-next-line prefer-destructuring
-  //       geo = mergeObj[key][0];
-  //     }
-
-  //     const colorBuffer = ObjectUtils.utilsGetVertexColor(geo, mtlObj[key].color);
-  //     if (colorBuffer) {
-  //       geo.setAttribute(`color`, new BufferAttribute(colorBuffer, 3));
-  //     }
-
-  //     const material = this.getInstance2Material(mtlObj[key]);
-  //     if (mtlObj[key]._hasMap()) {
-  //       geometries.set(material, [geo]);
-  //     } else if (geometries.has(material)) {
-  //       geometries.get(material).push(geo);
-  //     } else {
-  //       geometries.set(material, [geo]);
-  //     }
-
-  //     // 没有贴图手动移除 避免合并失败
-  //     if (!mtlObj[key]._hasMap()) {
-  //       geo.deleteAttribute(`uv`);
-  //     }
-
-  //     // if (geo.hasAttribute('uv')) {
-  //     //   geometries.push(geo);
-  //     //   materials.push( this.getInstance2Material(mtlObj[key]) );
-  //     // } else {
-  //     //   geometries2.push(geo);
-  //     //   materials2.push( this.getInstance2Material(mtlObj[key]) );
-  //     // }
-
-  //     // if (LodGenerator.enabled) {
-  //     //   LodGenerator.init().then(() => {
-  //     //     LodGenerator._createLod({ geometry: geo }, mtlObj[key].color.getStyle()).then(res => {
-  //     //       currCount++;
-  //     //       const { data } = res;
-  //     //       this.createLodGeometry(data, geo);
-
-  //     //       // end
-  //     //       if (currCount === count) {
-  //     //         if (geometries.instancedMesh) {
-  //     //           this.addInstancedMesh2Lod(geometries.instancedMesh, geometries, materials);
-  //     //         }
-
-  //     //         if (geometries2.instancedMesh) {
-  //     //           this.addInstancedMesh2Lod(geometries2.instancedMesh, geometries2, materials2);
-  //     //         }
-
-  //     //         // 释放内存
-  //     //         mergeObj = null;
-  //     //         mtlObj = null;
-  //     //         materials = null;
-  //     //         geometries = null;
-  //     //         materials2 = null;
-  //     //         geometries2 = null;
-  //     //       }
-  //     //     });
-  //     //   });
-  //     // }
-  //   });
-
-  //   geometries.forEach((geos, material) => {
-  //     const mergeGeo = mergeGeometries(geos, false);
-  //     material.vertexColors = true;
-  //     material.color.set(0xffffff);
-
-  //     const instancedMesh = new InstancedMesh2(mergeGeo, material, {
-  //       capacity: 1,
-  //       renderer: this.renderer
-  //     });
-
-  //     instancedMesh.castShadow = true;
-  //     instancedMesh.receiveShadow = true;
-
-  //     if (!instancedMesh.geometry.boundingBox) {
-  //       instancedMesh.geometry.computeBoundingBox();
-  //     }
-
-  //     instancedMesh.geometry.boundingBox.getSize(_v3);
-  //     const max = Math.max(_v3.x, _v3.y, _v3.z);
-  //     instancedMesh.geometry._maxSize = max;
-  //     if (max < 1.0) {
-  //       const minMax = 0.1;
-  //       const maxMax = 1.0;
-  //       const minDist = 15;
-  //       const maxDist = 60;
-  //       const clampedMax = Math.max(minMax, Math.min(max, maxMax));
-  //       const t = (clampedMax - minMax) / (maxMax - minMax);
-  //       const distance = minDist + (maxDist - minDist) * t;
-  //       instancedMesh.maxVisibleDistance = distance;
-  //     }
-  //     instancedGroup.add(instancedMesh);
-  //   });
-
-  //   wMatrix.decompose(this.position, this.quaternion, this.scale);
-
-  //   this.instance = instancedGroup;
-  //   instancedGroup.instancCount = 0;
-  //   instancedGroup.instanceMatrix = [];
-
-  //   return this.instance;
-  // }
-
   // 设置最大显示距离
   set maxVisibleDistance(value) {
     if (!BaseUtils.isNumber(value)) return;
@@ -284,7 +136,7 @@ export default class ModelNode extends BaseNode {
     if (this.instance) {
       return this.instance;
     }
-    const instancedGroup = new Group();
+    const instancedGroup = new Group(model.uuid + MathUtils.generateUUID2());
     instancedGroup.isInstancedGroup = true;
 
     const wMatrix = this.matrix.clone();
@@ -292,8 +144,6 @@ export default class ModelNode extends BaseNode {
     this.updateMatrixWorld(true);
 
     model.updateMatrixWorld(true);
-
-    // instancedGroup.originalScene = model.originalScene || model;
 
     let allDistance = 0;
     let i = 0;
@@ -329,7 +179,7 @@ export default class ModelNode extends BaseNode {
           i++;
         }
 
-        if (window.bbb) {
+        if (window.compileAsync) {
           this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
           this.app.renderer
             .compileAsync(instancedMesh, this.app.activeCamera, this.app.scene)
@@ -350,15 +200,16 @@ export default class ModelNode extends BaseNode {
     instancedGroup.instancCount = 0;
     instancedGroup.instanceMatrix = [];
 
-    // this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
-    // this.app.renderer
-    //   .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
-    //   .then(() => {
-    //     this.app.renderer.setRenderTarget(null);
-    //   });
-    // })
+    // if (window.compileAsync) {
+    //   this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
+    //   this.app.renderer
+    //     .compileAsync(this.instance, this.app.activeCamera, this.app.scene)
+    //     .then(() => {
+    //       this.app.renderer.setRenderTarget(null);
+    //     });
+    // }
 
-    this.instance.visible = false;
+    // this.instance.visible = false;
 
     this.dispatchEvent({ type: 'createInstance2End' });
 
@@ -455,10 +306,10 @@ export default class ModelNode extends BaseNode {
         if (isJointAnimation) {
           if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
-          g.computeBoundingBox();
+          if (!g.boundingBox) g.computeBoundingBox();
         } else if (!el.geometry._signUpload) {
           g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          g.computeBoundingBox();
+          if (!g.boundingBox) g.computeBoundingBox();
         } else {
           g = el.geometry;
         }
@@ -518,9 +369,11 @@ export default class ModelNode extends BaseNode {
 
     this.instance = instance;
 
-    const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
-    ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
-    this.proxyGroup = this.createProxyGroup(matrix);
+    // const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
+    // ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
+    this.proxyGroup = this.createProxyGroup(data, this.model?.uuid);
+    ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, this.proxyGroup.matrix);
+    
     // matrix.proxyGroup = this.proxyGroup;
 
     this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
@@ -533,7 +386,7 @@ export default class ModelNode extends BaseNode {
     instance.instancCount++;
 
     if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
-      this.updateInstance2(matrix);
+      this.updateInstance2(this.proxyGroup.matrix);
     } else {
       this.updateInstance();
     }
@@ -608,17 +461,7 @@ export default class ModelNode extends BaseNode {
       instance.visible = false;
     } else {
       instance.visible = true;
-      // setTimeout(() => {
-      //   this.renderer.compileAsync(instance, this.camera, this.scene).then(() => {
-      //     this.instance.visible = true;
-      //     this.renderer = null;
-      //     this.camera = null;
-      //     this.scene = null;
-      //   });
-      // }, 100);
     }
-
-    // app.objects.intsanceLayer.visible = false;
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
@@ -719,14 +562,23 @@ export default class ModelNode extends BaseNode {
    *
    * @param matrix
    */
-  createProxyGroup(matrix) {
-    if (!matrix) return null;
-    const proxyGroup = new Group();
+  createProxyGroup(data, uuid) {
+    // if (!matrix) return null;
+    const proxyGroup = new Group(uuid ? uuid + MathUtils.generateUUID2() : undefined);
     proxyGroup.isProxyGroup = true;
-    proxyGroup.matrix = matrix;
-    matrix.proxyGroup = proxyGroup;
+
+    proxyGroup.matrix.proxyGroup = proxyGroup;
     proxyGroup.matrix._visible = true;
-    matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
+    proxyGroup.position.copy(data.position);
+    proxyGroup.rotation.copy(data.rotation);
+    proxyGroup.scale.copy(data.scale);
+    proxyGroup.updateMatrix();
+
+
+    // proxyGroup.matrix = matrix;
+    // matrix.proxyGroup = proxyGroup;
+    // proxyGroup.matrix._visible = true;
+    // matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
     // this.bindEvent(proxyGroup);
 
     // event
@@ -844,7 +696,7 @@ export default class ModelNode extends BaseNode {
   set castShadow(value) {
     this._castShadow = value;
 
-    if (this.model) {
+    if (this.model && !this.isIndustrialModelNode) {
       this.model.traverse(el => {
         el.castShadow = value;
       });
@@ -861,7 +713,7 @@ export default class ModelNode extends BaseNode {
   set receiveShadow(value) {
     this._receiveShadow = value;
 
-    if (this.model) {
+    if (this.model && !this.isIndustrialModelNode) {
       this.model.traverse(el => {
         el.receiveShadow = value;
       });

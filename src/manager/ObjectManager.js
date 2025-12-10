@@ -505,7 +505,8 @@ export default class ObjectManager {
   removeObject(object) {
     if (object && object.isProxy) {
       object.removeFromParent();
-      this.app.transform.clear(object);
+      if (!this.app.isPreview())
+        this.app.transform.clear(object);
     }
   }
 

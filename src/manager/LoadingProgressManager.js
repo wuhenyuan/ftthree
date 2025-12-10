@@ -45,7 +45,7 @@ export default class LoadingProgressManager {
   }
 
   handleLoaditem(url, itemLoaded, itemTotal) {
-    if (itemLoaded === itemTotal ) {
+    if (itemLoaded === itemTotal || (this.app.currentCount === this.app.count &&  this.app.count === 0)) {
       this.app.events.emitSceneLoadingEvent(1);
     } else {
       this.itemLoaded = itemLoaded;

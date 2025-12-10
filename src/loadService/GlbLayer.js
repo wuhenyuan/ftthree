@@ -11,10 +11,11 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 // eslint-disable-next-line import/extensions
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { LoadingManager, Mesh, BoxGeometry, MeshStandardMaterial, Vector3 } from 'three';
+import { LoadingManager, Mesh, BoxGeometry, MeshStandardMaterial, Vector3, Sphere } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
 import AutomationMerge from '../utils/AutomationMerge';
 import Box3Mixin from '../object/box/Box3Mixin';
+import WorkerLoaders from '../utils/WorkerLoAders';
 // import { decryptUrlToBlob } from '../utils/decryptModel';
 
 /**
@@ -45,7 +46,7 @@ class GlbLayer {
     const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(
       `${this.publicPath ? `${this.publicPath}version-test/assets/public` : './public'}/draco/`
     );
-    DRACO_LOADER.setDecoderConfig({ type: 'js' });
+    // DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
     this.gltfLoader = new GLTFLoader(MANAGER)
@@ -68,7 +69,7 @@ class GlbLayer {
    * @param {boolean} merge - 是否自动化合并几何体
    * @param {object} industrialRules - 是否存在工业规则
    * @param {string} sourceURL - 工业规则的来源地址
-   * @param {boolean} db - 是否使用indexdb存储
+   * @param {boolean} db - indexddb
    */
   addGltfModel(
     url,
@@ -83,66 +84,139 @@ class GlbLayer {
     sourceURL = '',
     db
   ) {
-    // const urls = [
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2144/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2135/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2136/3885ed1e-5658-4218-8c32-7a405972c4e7.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2136/8932e0c6-9622-4e27-9ceb-814546539425.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/0663aafe-c24a-4e5e-a68e-968beaf15f95.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/ab0dee02-e8c7-482e-a896-42404f31ee6a.glb`
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/d34a239d-2c90-4434-a1d4-316656a80afe.glb`,
-    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/402db2f3-b114-4004-b4a8-37a18fed29ce.glb`
-    // ]
-    this.gltfLoader.load(
-      url,
-      obj => {
-        const { scene, animations } = obj;
-        scene.updateMatrixWorld(true);
-        if (merge) {
-          if (
-            !scene.userData?.signAutomationMerge &&
-            !scene.children[0]?.userData?.signAutomationMerge
-          ) {
-            AutomationMerge.init(this.publicPath).then(() => {
-              AutomationMerge._execute(scene, industrialRules, sourceURL, db).then(group => {
-                // eslint-disable-next-line no-param-reassign
-                group.name = key;
-                // eslint-disable-next-line no-param-reassign
-                group.userData.config = config;
-                // eslint-disable-next-line no-param-reassign
-                // group.originalScene = scene;
-                callback(group);
-              });
-            });
+    if (url.includes('useWorker=true')) {
+      WorkerLoaders.init().then(() => {
+        WorkerLoaders._execute(url, this.renderer).then((result) => {
+          if (result.mainWorkerLoader) {
+            this.loaderGltf(result.accessibleUrl, merge, industrialRules, sourceURL, db, key, config, (scene, animations) => {
+              URL.revokeObjectURL(result.accessibleUrl);
+              callback(scene, animations);
+            }, onProgress, onError)
           } else {
-            scene.traverse(el => {
-              if (el.geometry && el.userData.mergeProperties) {
-                const { aoMap, name } = el.material;
-                el.material = AutomationMerge.createMaterial(
-                  el.userData.mergeProperties,
-                  el.userData.hasAoMap ? aoMap : null,
-                  this.renderer
-                );
-                el.material.name = name;
-              }
-            });
-
-            scene.name = key;
-            scene.userData.config = config;
-            callback(scene, animations);
+             const { scene, animations } = result;
+          // scene.updateMatrixWorld(true);
+          // scene.visible = false;
+          this.processSceneMerge(
+            merge,
+            industrialRules,
+            sourceURL,
+            db,
+            scene,
+            animations,
+            key,
+            config,
+            callback
+          );
           }
-        } else {
-          scene.name = key;
-          scene.userData.config = config;
-          callback(scene, animations);
+         
+        });
+      });
+    } else {
+      this.loaderGltf(url, merge, industrialRules, sourceURL, db, key, config, callback, onProgress, onError)
+    }
+
+  }
+
+  loaderGltf(url, merge, industrialRules, sourceURL, db, key, config, callback, onProgress, onError) {
+    this.gltfLoader.load(
+        url,
+        obj => {
+          const { scene, animations } = obj;
+          //  scene.visible = false;
+          scene.updateMatrixWorld(true);
+          this.processSceneMerge(
+            merge,
+            industrialRules,
+            sourceURL,
+            db,
+            scene,
+            animations,
+            key,
+            config,
+            callback
+          );
+        },
+        onProgress,
+        error => {
+          console.error(error);
+          onError();
         }
-      },
-      onProgress,
-      error => {
-        console.error(error);
-        onError();
+      );
+  }
+
+  processSceneMerge(
+    merge,
+    industrialRules,
+    sourceURL = '',
+    db,
+    scene,
+    animations,
+    key,
+    config,
+    callback
+  ) {
+    if (merge) {
+      if (
+        !scene.userData?.signAutomationMerge &&
+        !scene.children[0]?.userData?.signAutomationMerge
+      ) {
+        AutomationMerge.init(this.publicPath).then(() => {
+          AutomationMerge._execute(scene, industrialRules, sourceURL, db).then(group => {
+            // eslint-disable-next-line no-param-reassign
+            group.name = key;
+            // eslint-disable-next-line no-param-reassign
+            group.userData.config = config;
+            // eslint-disable-next-line no-param-reassign
+            // group.originalScene = scene;
+            callback(group);
+          });
+        });
+      } else {
+        scene.traverse(el => {
+          if (el.userData.boxLocal) {
+            el.boxLocal = new Box3Mixin(
+              new Vector3().fromArray(el.userData.boxLocal[0]),
+              new Vector3().fromArray(el.userData.boxLocal[1])
+            );
+          }
+          if (el.geometry) {
+            el.castShadow = true;
+            el.receiveShadow = true;
+            if (el.userData.mergeProperties) {
+              const { aoMap, name } = el.material;
+              el.material = AutomationMerge.createMaterial(
+                el.userData.mergeProperties,
+                el.userData.hasAoMap ? aoMap : null,
+                this.renderer
+              );
+              el.material.name = name;
+            }
+            if (el.geometry.userData.boundingBox) {
+              el.geometry.boundingBox = new Box3Mixin(
+                new Vector3().fromArray(el.geometry.userData.boundingBox[0]),
+                new Vector3().fromArray(el.geometry.userData.boundingBox[1])
+              );
+              el.geometry.boundingSphere = new Sphere(
+                new Vector3().fromArray(el.geometry.userData.boundingSphere.center),
+                el.geometry.userData.boundingSphere.radius
+              );
+            }
+          }
+        });
+
+        // eslint-disable-next-line no-param-reassign
+        scene.name = key;
+        // eslint-disable-next-line no-param-reassign
+        scene.userData.config = config;
+        callback(scene, animations);
       }
-    );
+    } else {
+      // eslint-disable-next-line no-param-reassign
+      scene.name = key;
+      // eslint-disable-next-line no-param-reassign
+      scene.userData.config = config;
+      callback(scene, animations);
+    }
   }
 
   /**
@@ -189,8 +263,8 @@ class GlbLayer {
    */
   dispose() {
     this.__isDisposed = true;
-    this.gltfLoader.dracoLoader.dispose();
-    this.gltfLoader.ktx2Loader.dispose();
+    this.gltfLoader.dracoLoader?.dispose();
+    this.gltfLoader.ktx2Loader?.dispose();
   }
 }
 

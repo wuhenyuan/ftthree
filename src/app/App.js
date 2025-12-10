@@ -80,6 +80,8 @@ import IndustrialRules from '../rules/IndustrialRules';
 import { mergeMap } from '../utils/mergeObject3D';
 import SceneSwitcher from '../sceneSwitcher';
 import IdleTaskScheduler from '../utils/IdleTaskScheduler';
+// eslint-disable-next-line import/no-unresolved
+import WorkerLoaders from '../utils/WorkerLoAders';
 
 const _v2 = new Vector2();
 
@@ -205,6 +207,7 @@ class App {
     this.initLoader();
     this.initEvents();
     this.initSimple3D(params);
+    this.initWorkers();
 
     this.shadowRefreshRate = environment.renderer.shadowRefreshRate;
     this.initShadowRefreshRate(environment.renderer);
@@ -409,6 +412,15 @@ class App {
         scope.CSS3DRenderer.domElement.style.zIndex = 0;
       }
     });
+  }
+
+  initWorkers() {
+    WorkerLoaders.setWorkerLimit(Math.floor(navigator?.hardwareConcurrency / 2));
+    // WorkerLoaders.setWorkerLimit(workerLimit);
+    // WorkerLoaders.setWorkerLimit(6);
+    for (let i = 0; i < WorkerLoaders.workerLimit; i++) { 
+      WorkerLoaders.init(this.publicPath);
+    }
   }
 
   readyToBloom() {
@@ -733,6 +745,8 @@ class App {
     this.scene.matrixWorldAutoUpdate = false;
     // this.renderer.shadowMap.enabled = false; // 禁用阴影贴图，避免加载时触发阴影贴图更新
 
+    // const t = Date.now();
+
     let nonProjectVideoObjects;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -750,6 +764,7 @@ class App {
 
         this.events.emitSceneInitializedEvent();
         console.timeEnd();
+        // alert(Date.now() - t)
         this.off(_sceneLoadingEvent.type, 'sceneLoading');
       }
     };
@@ -1270,6 +1285,14 @@ class App {
 
   get mode() {
     return this._mode;
+  }
+
+    /**
+   * @description 是否预览模式 edit(场景编辑|产线编辑) preview(场景预览|产线预览)
+   * @returns {boolean} 
+   */
+  isPreview() {
+    return this.mode === appMode[1];
   }
 
   /**

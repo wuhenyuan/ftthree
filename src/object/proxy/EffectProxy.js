@@ -1,7 +1,8 @@
 import { Plane } from 'three';
 import { ContraryY } from '../../constants';
 // eslint-disable-next-line import/no-cycle
-import RevealProxy from './RevealProxy';
+// import RevealProxy from './RevealProxy';
+import BaseProxy from './BaseProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 
 /**
@@ -23,7 +24,7 @@ export const StyleTypes = [
  * 基于节点的效果控制
  *
  */
-export default class EffectProxy extends RevealProxy {
+export default class EffectProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
@@ -32,6 +33,7 @@ export default class EffectProxy extends RevealProxy {
     this.app.renderer.localClippingEnabled = true;
     this._disableSSR = false;
     this._outLine = false;
+    this.revealEffect = {};
   }
 
   /**
@@ -278,7 +280,7 @@ export default class EffectProxy extends RevealProxy {
     }
     // if (data.)
     super.deserialize(data);
-    if (this.node) {
+    if (this.node && !this.isIndustrialModel) {
       this.resetProperty('glow', {glow: data.glow || data.isBloom});
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);

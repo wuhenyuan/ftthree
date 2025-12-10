@@ -3,6 +3,7 @@ import { ObjectUtils } from '../utils';
 import { Maps } from '../object/style/StandardStyle';
 import { appMode } from '../app/App';
 
+
 /**
  * 内存管理
  * 根据状态情况，释放不需要的内存
@@ -228,7 +229,8 @@ export default class MemoryManager {
     if (object._signResetAttributes) return;
     object._signResetAttributes = true;
     // eslint-disable-next-line consistent-return
-    object.traverse(async obj => {
+    const target = object.instance || object; 
+    target.traverse(async obj => {
       if (!obj._signDisposeAttribute) return;
       obj._signDisposeAttribute = false;
       if (obj.geometry && obj.geometry.idEmptyGeometry && obj.geometry._signUpload) {

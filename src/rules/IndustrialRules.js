@@ -113,14 +113,19 @@ export default class IndustrialRules {
       object.node.moveType = object.moveType;
 
       // 重置原点
-      if (this.rules[object.url].originRule?.position) {
+      if (this.rules[object.url].originRule?.position && !model.userData.sginResetOriginal && !model.children[0]?.userData?.sginResetOriginal) {
         const origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
         model._resetOriginal(origin);
       }
     }
 
-    ObjectUtils.utilsSetBoxLocal(object.node);
+    if (this.app.isSceneEditing()) {
+      object.node.boxLocal = object.node.model.boxLocal.clone().applyMatrix4(object.node.matrixWorld);
+    } else {
+      ObjectUtils.utilsSetBoxLocal(object.node);
+    }
 
+    // 兼容治具修改过矩阵
     object.node.model.boxLocal = object.node.boxLocal;
   }
 

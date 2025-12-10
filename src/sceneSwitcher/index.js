@@ -22,6 +22,7 @@ export default class SceneSwitcher {
     this.commonFloorSceneCacheNode = []; // 公共缓存节点
     this.lastFloorSceneCacheNode = null; // 旧的楼层场景node缓存
     this.isParkScene = true; // 是否园区场景
+    this.running = false;
   }
 
   /**
@@ -33,6 +34,8 @@ export default class SceneSwitcher {
    * @param {boolean} storeyId - 楼层id
    */
   async switchScene(profile, isParkScene) {
+    this.running = true;
+
     const tasks = [];
 
     // 获取当前时间
@@ -49,6 +52,7 @@ export default class SceneSwitcher {
 
     const appEnabled = this.app.enabled;
     this.app.enabled = false;
+    this.app.inputManager.enabled = false;
 
     // 是否园区场景
     this.isParkScene = isParkScene;
@@ -76,7 +80,6 @@ export default class SceneSwitcher {
       this.app.camera.near = profile.environment.camera.viewDistanceMin || this.app.camera.near;
       this.app.camera.far = profile.environment.camera.viewDistanceMax || this.app.camera.far;
 
-
       if (Array.isArray(profile.environment.camera.position[0])) {
         // eslint-disable-next-line prefer-destructuring
         this.app.camera.position = profile.environment.camera.position[0];
@@ -88,10 +91,13 @@ export default class SceneSwitcher {
       }
     }
 
+
+
     if (profile.models || profile.layers || profile.group || profile.industrialUnits) {
       tasks.push(
         this.modelSwitcher.load(
           profile.models
+            // .concat(industrialModel)
             .concat(profile.group)
             .concat(profile.industrialUnits)
             .concat(profile.twinRunner)
@@ -107,8 +113,6 @@ export default class SceneSwitcher {
 
     await Promise.all(tasks);
 
-    console.log(`switch end`);
-
     this.app.sceneInitializing = false;
     this.loading = false;
     this.app.objectManger.modelLayer._skipDisposeGeommetry = this.loading;
@@ -116,9 +120,15 @@ export default class SceneSwitcher {
     this.app.events.emitSceneInitializedEvent();
 
     this.app.enabled = appEnabled;
+    this.app.inputManager.enabled = false;
   
     this.app.events.emitSceneLoadingEvent(1, true);
 
+    setTimeout(() => {
+      this.app.memoryManager.cleraThreeFileCache();
+    }, 1000);
+    
+    const t = Date.now();
     // 清除不重复治具
     if (
       !this.isParkScene &&
@@ -136,21 +146,27 @@ export default class SceneSwitcher {
           // if (currCacheNode[url].instance) ObjectUtils.utilsDisposeNode(currCacheNode[url].instance);
           delete currCacheNode[url];
 
-          if (dbCache.has(url)) {
-            this.app.indexdb.revokeObjectURL(dbCache.get(url));
-            dbCache.delete(url);
+          const newUrl = url.split('|useWorker')[0];
+          if (dbCache.has(newUrl)) {
+            this.app.indexdb.revokeObjectURL(dbCache.get(newUrl));
+            dbCache.delete(newUrl);
           }
           
 
-          if (loaderCache.has(url)) {
-            loaderCache.get(url).then(result => {
+          if (loaderCache.has(newUrl)) {
+            loaderCache.get(newUrl).then(result => {
               ObjectUtils.utilsDisposeNode(result.scene);
-              loaderCache.delete(url);
+              loaderCache.delete(newUrl);
             });
           }
         }
       });
     }
+
+    this.running = false;
+
+    console.log(`时间1`, Date.now() - t);
+    console.log('时间2',Date.now() - now);
   }
 
   // 处理需要保留的缓存
@@ -297,4 +313,25 @@ export default class SceneSwitcher {
   switchModels(models, deep = false) {
     this.modelSwitcher.load(models, deep);
   }
+}
+
+
+
+function extractIndustrialGroup(arr) {
+  const extracted = [];
+  let writeIndex = 0;
+
+  for (let i = 0; i < arr.length; i++) {
+    const obj = arr[i];
+    if (obj.type === 'industrialGroup') {
+      extracted.push(obj);
+    } else {
+      arr[writeIndex++] = obj;
+    }
+  }
+
+  // 截断旧数组（删除所有 industrialGroup）
+  arr.length = writeIndex;
+
+  return extracted;
 }

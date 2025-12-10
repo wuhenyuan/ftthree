@@ -7,9 +7,29 @@ import { BaseUtils, ObjectUtils } from '../../utils';
 import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
 
 export const AllMaps = [
-  `clearcoatMap`, `clearcoatNormalMap`, `clearcoatRoughnessMap`, `anisotropyMap`, `iridescenceThicknessMap`, `specularIntensityMap`,
-  `emissiveMap`, `lightMap`, `map`, `metalnessMap`, `normalMap`, `iridescenceMap`, `sheenRoughnessMap`, `specularColorMap`, `displacementMap`,
-  `roughnessMap`, `alphaMap`, `aoMap`, `displacementMap`, `sheenColorMap`, `thicknessMap `, `transmissionMap`, `bumpMap`
+  `clearcoatMap`,
+  `clearcoatNormalMap`,
+  `clearcoatRoughnessMap`,
+  `anisotropyMap`,
+  `iridescenceThicknessMap`,
+  `specularIntensityMap`,
+  `emissiveMap`,
+  `lightMap`,
+  `map`,
+  `metalnessMap`,
+  `normalMap`,
+  `iridescenceMap`,
+  `sheenRoughnessMap`,
+  `specularColorMap`,
+  `displacementMap`,
+  `roughnessMap`,
+  `alphaMap`,
+  `aoMap`,
+  `displacementMap`,
+  `sheenColorMap`,
+  `thicknessMap `,
+  `transmissionMap`,
+  `bumpMap`
 ];
 
 /**
@@ -235,8 +255,8 @@ Object3D.prototype._resetOriginal = function (point, rotation) {
         el.geometry.sginResetOriginal = true;
         el.boxLocal = null;
       } else if (el.geometry.boundingBox) {
-          el.boxLocal.copy(el.geometry.boundingBox);
-        }
+        el.boxLocal.copy(el.geometry.boundingBox);
+      }
     }
 
     if (!el.geometry) {

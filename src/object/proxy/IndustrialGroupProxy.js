@@ -19,7 +19,8 @@ export default class IndustrialGroupProxy extends GroupProxy {
     this.isInitBox = false;
 
     this._children = [];
-    this._draft = new Draft(`XZ`, this.app);
+    if (!this.app.isPreview())
+      this._draft = new Draft(`XZ`, this.app);
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
   }
 
@@ -54,6 +55,7 @@ export default class IndustrialGroupProxy extends GroupProxy {
   updatePoints() {
     // 场景编辑状态不生成草图
     if (this.app.isSceneEditing()) return null;
+    if (!this._draft) this._draft = new Draft(`XZ`, this.app);
     this.node.generateMultipleSelectBoxLocal(this.node.__children, boxLocal);
     // const { boxLocal } = this.node;
     if (!this.v1) {

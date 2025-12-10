@@ -15,12 +15,13 @@ export default function DraftManageMixin(ObjectClass) {
   return class extends ObjectClass {
     constructor(...args) {
       super(...args);
-      this._draft = new Draft(`XZ`, this.app);
+      // this._draft = new Draft(`XZ`, this.app);
     }
 
     updatePoints({position, forceUpdate} = {}) {
       // 场景编辑状态不生成草图
       if (this.app.isSceneEditing()) return null;
+      if (!this._draft) this._draft = new Draft(`XZ`, this.app);
       const { boxLocal } = this.node;
       if (!boxLocal || boxLocal.isEmpty()) return null;
      /*

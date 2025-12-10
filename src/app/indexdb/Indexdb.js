@@ -33,12 +33,15 @@ export default class Indexdb {
     this.app = opts.app;
   }
 
-  async resolveMedia(url, name) {
-    const cacheKey = `${url}`;
+  async resolveMedia(url, name, workerUrl) {
+    const cacheKey = url;
 
     if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
 
     const request = (async () => {
+      if (workerUrl) {
+        return { accessibleUrl: url, contentType: 'model/gltf-binary', size: 1024 };
+      }
       const accessibleUrl = url;
 
       const contentType = guessContentType(accessibleUrl);

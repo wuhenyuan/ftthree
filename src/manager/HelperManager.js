@@ -120,6 +120,7 @@ export default class HelperManager {
    * @param {Array} objects
    */
   setupBoxHelpers(objects) {
+    if (this.app.sceneInitializing || this.app.mode === `preview`) return;
     let curObj = objects;
     if (!Array.isArray(curObj)) curObj = [curObj];
     if (!this.box) {

@@ -125,12 +125,23 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     try {
-      this.app.on(_loadingError.type, this._logLoadingError);
+      // this.app.on(_loadingError.type, this._logLoadingError);
+      let workerUrl = '';
+      if (this.app.isSceneEditing() && this.app.sceneSwitcher?.running && !this.app.sceneSwitcher.isParkScene) {
+        // 场景编辑环境下工业模型拼接辨识
+        // eslint-disable-next-line no-param-reassign
+        workerUrl = `${url  }|useWorker=true`;
+        if (!this.isIndustrialModel) {
+          // eslint-disable-next-line no-param-reassign
+          workerUrl += '|isModel';
+        }
+      }
+
       // index存储
-      const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name);
+      const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name, workerUrl);
       if (size === 0) {
         console.error('Model Size: 0');
-        this.app.events.dispatchEvent(_loadingError.type, null, { url });
+        // this.app.events.dispatchEvent(_loadingError.type, null, { url });
         this.removeFromParent();
         return;
       }
@@ -138,13 +149,19 @@ export default class ModelProxy extends EffectProxy {
       const { scene, animations } = await this.app.loader.load(
         accessibleUrl,
         url,
+        workerUrl,
         size,
         this.app.objects.industrialModelMergeEnabled && this.isIndustrialModel
       );
 
-      if (!this.isIndustrialModel) {
-        scene._createUniqueName();
-      }
+      // const { scene, animations } = await this.app.loader.load(
+      //   url,
+      //   url,
+      //   Math.random() * 1000 * 1000,
+      //   this.app.objects.industrialModelMergeEnabled && this.isIndustrialModel
+      // );
+
+      // scene._createUniqueName();
 
       if (this._removed) {
         // 已被移除
@@ -160,14 +177,15 @@ export default class ModelProxy extends EffectProxy {
     } catch (e) {
       console.log(e);
     } finally {
-      this.app.off(_loadingError.type, this._logLoadingError);
-      delete this._logLoadingError;
+      // this.app.off(_loadingError.type, this._logLoadingError);
+      // delete this._logLoadingError;
       this._logLoadingError = null;
     }
   }
 
   attachModel(model, animations) {
-    this.specificationCheck(model);
+    if (!this.isIndustrialModel)
+      this.specificationCheck(model);
     if (this.useStyle) {
       // 可修改材质
       model.animations = [];
@@ -176,11 +194,17 @@ export default class ModelProxy extends EffectProxy {
       this.node.model = clonedScene;
     } else {
       // 不可修改材质
-      this.node.model = model.clone();
+      // eslint-disable-next-line no-lonely-if
+      if (this.isDxfModel) {
+        this.node.model = model.clone();
+      } else {
+        this.node.model = model.clone(true, false);
+      }
+      
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
 
-    if (this.id !== '清水间')  {
+    if (this.id !== '清水间') {
       this.app.memoryManager.onUpload(this.node);
     }
 
@@ -200,31 +224,28 @@ export default class ModelProxy extends EffectProxy {
       model.traverse(el => {
         if (el.isMesh && (el.material.aoMap || el.material.lightMap)) {
           if (el.material.aoMap && !el.geometry.hasAttribute(`uv${el.material.aoMap.channel}`)) {
-            if (el.material.aoMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
+            if (el.material.aoMap.channel === 1 && !el.geometry.hasAttribute('uv1') && el.geometry.hasAttribute('uv2')) {
               el.material.aoMap.channel = 2;
-            } else if (el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+            } else if (el.material.aoMap.channel === 2 && !el.geometry.hasAttribute('uv2') && el.geometry.hasAttribute('uv1')) {
               el.material.aoMap.channel = 1;
-            } else {
-              if (el.geometry.hasAttribute(`uv`)) {
+            } else if (el.geometry.hasAttribute(`uv`) && el.material.aoMap.channel !== 0) {
                 el.geometry.setAttribute(
                   `uv${el.material.aoMap.channel}`,
                   el.geometry.getAttribute(`uv`)
                 );
+                  console.warn(`${el}AO贴图uv异常`);
               }
-
-              console.warn(`${el}AO贴图uv异常`);
-            }
           }
 
           if (
             el.material.lightMap &&
             !el.geometry.hasAttribute(`uv${el.material.lightMap.channel}`)
           ) {
-            if (el.material.lightMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
+            if (el.material.lightMap.channel === 1 && !el.geometry.hasAttribute('uv1') && el.geometry.hasAttribute('uv2')) {
               el.material.lightMap.channel = 2;
-            } else if (el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+            } else if (el.material.lightMap.channel === 2 && !el.geometry.hasAttribute('uv2') && el.geometry.hasAttribute('uv1')) {
               el.material.lightMap.channel = 1;
-            } else {
+            } else if (el.geometry.hasAttribute(`uv`) && el.material.lightMap.channel !== 0) {
               el.geometry.setAttribute(
                 `uv${el.material.lightMap.channel}`,
                 el.geometry.getAttribute(`uv`)
@@ -295,12 +316,12 @@ export default class ModelProxy extends EffectProxy {
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
       if (data.parent?.isProxy) this.parent = data.parent;
       if (this.node) {
-        this._logLoadingError = res => {
-          if (res.url === data.url) {
-            data.error?.();
-            this.app.off(_loadingError.type, this._logLoadingError, this);
-          }
-        };
+        // this._logLoadingError = res => {
+        //   if (res.url === data.url) {
+        //     data.error?.();
+        //     this.app.off(_loadingError.type, this._logLoadingError, this);
+        //   }
+        // };
         await this.load(data.url);
 
         if (this.isReady) {
@@ -407,6 +428,7 @@ export default class ModelProxy extends EffectProxy {
   }
 
   doMerge(model) {
+    if (this.isIndustrialModel) return;
     // 有动画的不做合并以及实例化
     if (this._performance && model.animations.length === 0) {
       if (this._performance.type === 'merge') {
@@ -564,7 +586,7 @@ export default class ModelProxy extends EffectProxy {
       cacheNode[obj._url] = this.node;
     }
 
-    if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
+    if (source.node.parent && !source.parent && !source.isIndustrialModel) source.objects.addObject(obj); // add scene
     obj.isInstanced = true;
 
     obj.unloadUpdate();
