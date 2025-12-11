@@ -390,59 +390,74 @@ export default class VegetationSystem {
 
   consumeWorkerBatch(layer, batch) {
     const alignToNormal = layer.config.scatter.surface?.alignToNormal ?? false;
-    const euler = new THREE.Euler();
-    const up = new THREE.Vector3(0, 1, 0);
+    // 复用临时对象，避免在循环中创建
+    const euler = this._tempEuler ?? (this._tempEuler = new THREE.Euler());
+    const up = this._tempUp ?? (this._tempUp = new THREE.Vector3(0, 1, 0));
+    const tempNormal = this._tempNormal ?? (this._tempNormal = new THREE.Vector3());
+    const tempAlignQuat = this._tempAlignQuat ?? (this._tempAlignQuat = new THREE.Quaternion());
+    
     const stats =
       layer.workerBatchStats ??
       (layer.workerBatchStats = { totalBatches: 0, totalInstances: 0, loggedBatches: 0 });
     stats.totalBatches += 1;
     stats.totalInstances += batch.count;
+    
+    // 预分配数组空间
+    const startIndex = layer.scatterInstances.length;
+    layer.scatterInstances.length = startIndex + batch.count;
+    
+    const positions = batch.positions;
+    const scales = batch.scales;
+    const rotationY = batch.rotationY;
+    const normals = batch.normals;
+    const ids = batch.ids;
+    const presets = batch.presets;
+    
+    let validCount = 0;
+    
     for (let i = 0; i < batch.count; i += 1) {
       const index = i * 3;
-      const position = new THREE.Vector3(
-        batch.positions[index],
-        batch.positions[index + 1],
-        batch.positions[index + 2]
-      );
-      const scale = new THREE.Vector3(
-        batch.scales[index],
-        batch.scales[index + 1],
-        batch.scales[index + 2]
-      );
-      euler.set(0, batch.rotationY[i], 0);
+      const px = positions[index];
+      const py = positions[index + 1];
+      const pz = positions[index + 2];
+      
+      // 快速 NaN 检查
+      if (px !== px || py !== py || pz !== pz) {
+        console.error(`[VegetationSystem] Invalid position for instance ${ids[i]}`);
+        continue;
+      }
+      
+      euler.set(0, rotationY[i], 0);
       const rotation = new THREE.Quaternion().setFromEuler(euler);
-      if (alignToNormal && batch.normals) {
-        const normal = new THREE.Vector3(
-          batch.normals[index],
-          batch.normals[index + 1],
-          batch.normals[index + 2]
-        );
-        if (normal.lengthSq() > 0) {
-          const alignQuat = new THREE.Quaternion().setFromUnitVectors(up, normal.normalize());
-          rotation.premultiply(alignQuat);
+      
+      if (alignToNormal && normals) {
+        tempNormal.set(normals[index], normals[index + 1], normals[index + 2]);
+        if (tempNormal.lengthSq() > 0) {
+          tempAlignQuat.setFromUnitVectors(up, tempNormal.normalize());
+          rotation.premultiply(tempAlignQuat);
         }
       }
 
-      if (Number.isNaN(position.x) || Number.isNaN(position.y) || Number.isNaN(position.z)) {
-        console.error(`[VegetationSystem] Invalid position for instance ${batch.ids[i]}`, position);
-        continue;
-      }
-      if (
-        Number.isNaN(rotation.x) ||
-        Number.isNaN(rotation.y) ||
-        Number.isNaN(rotation.z) ||
-        Number.isNaN(rotation.w)
-      ) {
-        console.error(`[VegetationSystem] Invalid rotation for instance ${batch.ids[i]}`, rotation);
+      // 快速 NaN 检查
+      if (rotation.x !== rotation.x || rotation.w !== rotation.w) {
+        console.error(`[VegetationSystem] Invalid rotation for instance ${ids[i]}`);
         rotation.identity();
       }
-      layer.scatterInstances.push({
-        id: batch.ids[i],
-        preset: batch.presets[i],
-        position,
+      
+      // 直接赋值而不是 push
+      layer.scatterInstances[startIndex + validCount] = {
+        id: ids[i],
+        preset: presets[i],
+        position: new THREE.Vector3(px, py, pz),
         rotation,
-        scale
-      });
+        scale: new THREE.Vector3(scales[index], scales[index + 1], scales[index + 2])
+      };
+      validCount++;
+    }
+    
+    // 如果有无效实例，调整数组长度
+    if (validCount < batch.count) {
+      layer.scatterInstances.length = startIndex + validCount;
     }
     if (stats.loggedBatches < 3) {
       stats.loggedBatches += 1;

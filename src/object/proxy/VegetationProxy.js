@@ -171,6 +171,7 @@ class VegetationLayerProxy extends LayerProxy {
 
   /**
    * 为每个植被实例创建代理
+   * 使用延迟/懒加载模式，不在初始化时创建所有代理
    * @private
    */
   _createInstanceProxies() {
@@ -204,13 +205,14 @@ class VegetationLayerProxy extends LayerProxy {
       return;
     }
 
-    // 为每个实例创建代理
-    instanceReferences.forEach((reference, instanceId) => {
-      this._createSingleInstanceProxy(instanceId, reference, scatterInstances);
-    });
+    // 保存引用数据，使用懒加载模式
+    // 不立即创建所有代理，而是在需要时按需创建
+    this._instanceReferences = instanceReferences;
+    this._scatterInstances = scatterInstances;
+    this._totalInstanceCount = instanceReferences.size;
 
     console.info(
-      `[VegetationLayerProxy] Created ${this.instanceProxies.size} instance proxies for layer "${this.layerId}"`
+      `[VegetationLayerProxy] Registered ${this._totalInstanceCount} instances for layer "${this.layerId}" (lazy loading enabled)`
     );
   }
 
@@ -219,11 +221,23 @@ class VegetationLayerProxy extends LayerProxy {
    * @private
    */
   _createSingleInstanceProxy(instanceId, reference, scatterInstances) {
-    // 查找对应的散布实例数据
-    const scatterData = scatterInstances?.find(inst => inst.id === instanceId);
-
-    // 生成规范的实例 ID：layerId_instance_索引
     const proxyId = `${this.layerId}_instance_${instanceId}`;
+    
+    // 避免重复创建
+    if (this.instanceProxies.has(proxyId)) return;
+
+    // 使用索引查找散布数据（比 find 更快）
+    // scatterInstances 通常是按顺序排列的
+    let scatterData = null;
+    if (scatterInstances) {
+      // 先尝试直接索引访问（如果 id 就是索引）
+      if (scatterInstances[instanceId]?.id === instanceId) {
+        scatterData = scatterInstances[instanceId];
+      } else {
+        // 回退到查找
+        scatterData = scatterInstances.find(inst => inst.id === instanceId);
+      }
+    }
 
     const instanceProxy = new VegetationInstanceProxy(this.app, {
       id: proxyId,
@@ -231,13 +245,14 @@ class VegetationLayerProxy extends LayerProxy {
       layerProxy: this,
       preset: reference.preset,
       reference,
-      instanceIndex: instanceId, // 保留原始索引
+      instanceIndex: instanceId,
       position: scatterData?.position,
       quaternion: scatterData?.rotation,
       scale: scatterData?.scale
     });
 
-    this._registerInstanceProxy(proxyId, instanceProxy);
+    // 直接添加到 Map，不调用 _registerInstanceProxy 以减少开销
+    this.instanceProxies.set(proxyId, instanceProxy);
   }
 
   /**
@@ -706,58 +721,176 @@ class VegetationLayerProxy extends LayerProxy {
   // ==================== 实例管理方法 ====================
 
   /**
-   * 通过实例 ID 获取单棵树的代理
+   * 通过实例 ID 获取单棵树的代理（懒加载）
    * @param {string} instanceId - 实例 ID（格式：layerId_instance_索引）
    * @returns {VegetationInstanceProxy|undefined}
    */
   getInstance(instanceId) {
-    return this.instanceProxies.get(instanceId);
+    // 先检查缓存
+    let proxy = this.instanceProxies.get(instanceId);
+    if (proxy) return proxy;
+
+    // 懒加载：从 instanceId 提取索引并创建代理
+    const match = instanceId.match(/_instance_(\d+)$/);
+    if (match) {
+      const index = parseInt(match[1], 10);
+      return this._lazyCreateInstanceProxy(index);
+    }
+    return undefined;
   }
 
   /**
-   * 通过索引获取单棵树的代理
+   * 通过索引获取单棵树的代理（懒加载）
    * @param {number} index - 实例索引（0, 1, 2, ...）
    * @returns {VegetationInstanceProxy|undefined}
    */
   getInstanceByIndex(index) {
     const proxyId = `${this.layerId}_instance_${index}`;
+    // 先检查缓存
+    let proxy = this.instanceProxies.get(proxyId);
+    if (proxy) return proxy;
+
+    // 懒加载创建
+    return this._lazyCreateInstanceProxy(index);
+  }
+
+  /**
+   * 懒加载创建单个实例代理
+   * @private
+   */
+  _lazyCreateInstanceProxy(index) {
+    if (!this._instanceReferences) return undefined;
+
+    const reference = this._instanceReferences.get(index);
+    if (!reference) return undefined;
+
+    // 创建代理
+    this._createSingleInstanceProxy(index, reference, this._scatterInstances);
+    const proxyId = `${this.layerId}_instance_${index}`;
     return this.instanceProxies.get(proxyId);
   }
 
   /**
-   * 获取所有实例代理
+   * 获取所有实例代理（会触发全部懒加载，谨慎使用）
+   * @param {boolean} forceCreate - 是否强制创建所有代理，默认 false
    * @returns {Map<string, VegetationInstanceProxy>}
    */
-  getAllInstances() {
+  getAllInstances(forceCreate = false) {
+    if (forceCreate && this._instanceReferences) {
+      // 批量创建所有代理（分批异步创建以避免卡顿）
+      this._batchCreateAllProxies();
+    }
     return this.instanceProxies;
   }
 
   /**
-   * 遍历所有实例
+   * 遍历所有实例（懒加载模式，按需创建）
    * @param {Function} callback - 回调函数 (instanceProxy, instanceId) => void
+   * @param {object} options - 选项
+   * @param {boolean} options.lazy - 是否使用懒加载模式，默认 true
    */
-  forEachInstance(callback) {
-    this.instanceProxies.forEach(callback);
+  forEachInstance(callback, options = { lazy: true }) {
+    if (options.lazy && this._instanceReferences) {
+      // 懒加载模式：遍历引用，按需创建代理
+      this._instanceReferences.forEach((reference, index) => {
+        const proxy = this.getInstanceByIndex(index);
+        if (proxy) {
+          const proxyId = `${this.layerId}_instance_${index}`;
+          callback(proxy, proxyId);
+        }
+      });
+    } else {
+      // 直接遍历已创建的代理
+      this.instanceProxies.forEach(callback);
+    }
   }
 
   /**
-   * 获取实例数量
+   * 获取实例数量（不触发懒加载）
    * @returns {number}
    */
   getInstanceCount() {
+    // 返回总实例数，而不是已创建的代理数
+    return this._totalInstanceCount || this.instanceProxies.size;
+  }
+
+  /**
+   * 获取已创建的代理数量
+   * @returns {number}
+   */
+  getCreatedProxyCount() {
     return this.instanceProxies.size;
   }
 
   /**
+   * 批量异步创建所有代理（分批处理避免卡顿）
+   * @private
+   */
+  async _batchCreateAllProxies() {
+    if (!this._instanceReferences || this._batchCreating) return;
+    this._batchCreating = true;
+
+    const BATCH_SIZE = 100; // 每批创建的数量
+    const BATCH_DELAY = 0; // 批次间延迟（ms），0 表示使用 requestIdleCallback
+
+    const entries = Array.from(this._instanceReferences.entries());
+    let processed = 0;
+
+    const processBatch = () => {
+      const end = Math.min(processed + BATCH_SIZE, entries.length);
+      
+      for (let i = processed; i < end; i++) {
+        const [index, reference] = entries[i];
+        const proxyId = `${this.layerId}_instance_${index}`;
+        if (!this.instanceProxies.has(proxyId)) {
+          this._createSingleInstanceProxy(index, reference, this._scatterInstances);
+        }
+      }
+      
+      processed = end;
+
+      if (processed < entries.length) {
+        // 继续下一批
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(processBatch);
+        } else {
+          setTimeout(processBatch, BATCH_DELAY);
+        }
+      } else {
+        this._batchCreating = false;
+        console.info(`[VegetationLayerProxy] Batch creation complete: ${this.instanceProxies.size} proxies`);
+      }
+    };
+
+    // 开始批量创建
+    if (typeof requestIdleCallback !== 'undefined') {
+      requestIdleCallback(processBatch);
+    } else {
+      setTimeout(processBatch, 0);
+    }
+  }
+
+  /**
    * 注册实例代理（由 VegetationSystem 回调调用）
+   * 注意：为了性能，不再自动将实例加入 children
+   * 如果需要将实例加入场景图，请显式调用 addInstanceToChildren()
    * @param {string} instanceId
    * @param {VegetationInstanceProxy} instanceProxy
    */
   _registerInstanceProxy(instanceId, instanceProxy) {
     this.instanceProxies.set(instanceId, instanceProxy);
-    // 将实例加入 children（继承自 LayerProxy）
-    if (instanceProxy && !this.children.includes(instanceProxy)) {
-      this.add(instanceProxy);
+    // 性能优化：不再自动将每个实例加入 children
+    // 植被实例通过 InstancedMesh 渲染，不需要加入场景图
+  }
+
+  /**
+   * 将指定实例加入 children（如果需要场景图访问）
+   * @param {string} instanceId
+   */
+  addInstanceToChildren(instanceId) {
+    const proxy = this.instanceProxies.get(instanceId);
+    if (proxy && !this.children.includes(proxy)) {
+      this.add(proxy);
     }
   }
 
@@ -785,6 +918,11 @@ class VegetationLayerProxy extends LayerProxy {
       this._unregisterInstanceProxy(id);
     });
     this.instanceProxies.clear();
+    // 清空懒加载引用
+    this._instanceReferences = null;
+    this._scatterInstances = null;
+    this._totalInstanceCount = 0;
+    this._batchCreating = false;
   }
 
   // ==================== 覆盖 LayerProxy 方法 ====================

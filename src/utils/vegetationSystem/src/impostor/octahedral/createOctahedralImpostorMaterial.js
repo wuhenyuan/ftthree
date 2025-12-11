@@ -105,7 +105,6 @@ export function createOctahedralImpostorMaterial(parameters) {
     material.metalnessMap = undefined;
     material.aoMap = undefined;
     material.needsUpdate = true;
-    console.log('[Impostor] Using baked ORM, material roughness/metalness will be multiplied with baked values');
   }
 
   // eslint-disable-next-line no-use-before-define

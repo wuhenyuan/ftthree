@@ -290,15 +290,7 @@ function createMaterial(originalMaterial) {
   const { metalnessMap } = material;
   const { aoMap } = material;
 
-  // 烘焙时的材质属性
-  console.log('[Atlas Bake] Material properties:', {
-    color: material.color.getHexString(),
-    opacity: material.opacity,
-    shininess: material.shininess,
-    specular: material.specular?.getHexString(),
-    emissive: material.emissive?.getHexString()
-  });
-  
+
   const uniforms = {
     diffuse: { value: material.color },
     opacity: { value: material.opacity },
@@ -307,20 +299,9 @@ function createMaterial(originalMaterial) {
     aoMapIntensity: { value: material.aoMapIntensity },
   };
 
-  if (map) {
-    uniforms.map = { value: map };
-    uniforms.mapTransform = { value: map.matrix };
-    // Debug: 输出原贴图的详细信息
-    console.log('[Atlas] Source map info:', {
-      colorSpace: map.colorSpace,
-      encoding: map.encoding,
-      isSRGB: map.colorSpace === 'srgb' || map.encoding === 3001,
-      format: map.format,
-      type: map.type
-    });
-  } else {
-    console.log('[Atlas] No source map, using material.color:', material.color.getHexString());
-  }
+  uniforms.map = { value: map };
+  uniforms.mapTransform = { value: map.matrix };
+
 
   if (alphaMap) {
     uniforms.alphaMap = { value: alphaMap };
