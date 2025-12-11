@@ -79,18 +79,48 @@ const initTest = async () => {
       brush.add(s, 'strength', 0.1, 1, 0.1).onChange(v => im.setBrushSettings({ strength: v }));
       brush.open();
 
-      const rand = gui.addFolder('🎲 Random');
+            const rand = gui.addFolder('Random');
       rand.add(s, 'scaleMin', 0.1, 3, 0.1).onChange(v => im.setBrushSettings({ randomScale: [v, s.scaleMax] }));
       rand.add(s, 'scaleMax', 0.1, 3, 0.1).onChange(v => im.setBrushSettings({ randomScale: [s.scaleMin, v] }));
       rand.add(s, 'randomRotation').onChange(v => im.setBrushSettings({ randomRotation: v }));
       rand.add(s, 'alignToNormal').onChange(v => im.setBrushSettings({ alignToNormal: v }));
 
-      const dbg = gui.addFolder('🔧 Debug');
-      dbg.add({ log: () => console.log('[State]', { active: im.isActive, mode: im.getMode(), layer: im.getActiveLayer(), presets: im.getActivePresets(), brush: im.getBrushSettings() }) }, 'log').name('📊 Log');
-      dbg.add({ clear: () => { if (confirm('Clear?')) { const l = sys.layerStates.get(im.getActiveLayer()); l?.instanceReferences?.clear(); l?.instancedAdapter?.clear?.(); } } }, 'clear').name('🗑️ Clear');
+      const dbg = gui.addFolder('Debug');
+      dbg.add({ log: () => console.log('[State]', { active: im.isActive, mode: im.getMode(), layer: im.getActiveLayer(), presets: im.getActivePresets(), brush: im.getBrushSettings() }) }, 'log').name('Log');
+      dbg.add({ clear: () => { if (confirm('Clear?')) { const l = sys.layerStates.get(im.getActiveLayer()); l?.instanceReferences?.clear(); l?.instancedAdapter?.clear?.(); } } }, 'clear').name('Clear');
 
-      // 监控面板
-      const mon = new GUI({ title: '📊 System Monitor', width: 300 });
+      // Impostor color tweak (uniforms: ezColorGain/Gamma/Saturation)
+      const impostorColor = { gamma: 0.99, gain: 1.16, saturation: 1.67 };
+      const applyImpostorColor = () => {
+        sys.layerStates.forEach(layer => {
+          const adapter = layer.instancedAdapter;
+          if (!adapter?.presets) return;
+          adapter.presets.forEach(entry => {
+            const impostor = entry.impostor;
+            if (!impostor) return;
+            const mats = Array.isArray(impostor.material) ? impostor.material : [impostor.material];
+            mats.forEach(mat => {
+              const uni = mat?.ezImpostorUniforms;
+              if (!uni) return;
+              if (uni.ezColorGain?.value?.setScalar) {
+                uni.ezColorGain.value.setScalar(impostorColor.gain);
+              } else if (uni.ezColorGain?.value?.set) {
+                uni.ezColorGain.value.set(impostorColor.gain, impostorColor.gain, impostorColor.gain);
+              }
+              if (uni.ezColorGamma) uni.ezColorGamma.value = impostorColor.gamma;
+              if (uni.ezColorSaturation) uni.ezColorSaturation.value = impostorColor.saturation;
+              mat.needsUpdate = true;
+            });
+          });
+        });
+      };
+      const imp = dbg.addFolder('Impostor Color');
+      imp.add(impostorColor, 'gamma', 0.5, 1.5, 0.01).onChange(applyImpostorColor);
+      imp.add(impostorColor, 'gain', 0.5, 2.0, 0.01).onChange(applyImpostorColor);
+      imp.add(impostorColor, 'saturation', 0.5, 2.0, 0.01).onChange(applyImpostorColor);
+      imp.add({ apply: applyImpostorColor }, 'apply').name('Apply Now');
+
+      const mon = new GUI({ title: 'System Monitor', width: 300 });
       mon.domElement.style.position = 'absolute';
       mon.domElement.style.left = '0px';
       mon.domElement.style.top = '0px';
@@ -159,3 +189,10 @@ const initTest = async () => {
 };
 
 initTest();
+
+
+
+
+
+
+

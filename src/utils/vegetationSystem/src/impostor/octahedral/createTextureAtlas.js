@@ -5,7 +5,7 @@ import { computeObjectBoundingSphere } from './computeObjectBoundingSphere';
 import { hemiOctaGridToDir, octaGridToDir } from './octahedronUtils';
 import { atlasClearFragmentShader, atlasClearVertexShader, atlasFragmentShader, atlasVertexShader } from './shaderChunks';
 
-const sharedCamera = new THREE.OrthographicCamera();
+const sharedCamera = new THREE.OrthographicCamera(); 
 const sharedSphere = new THREE.Sphere();
 const sharedScissor = new THREE.Vector4();
 const sharedViewport = new THREE.Vector4();
@@ -16,7 +16,9 @@ const MATERIAL_STORE_KEY = 'octahedral_originalMaterial';
 const ATLAS_TARGET_COUNT = 3;
 
 /**
- *
+ * 创建烘焙八面体贴图图集
+ * @param {Object} params
+ * @param {THREE.WebGLRenderer} params.renderer 渲染器
  */
 export function createTextureAtlas(params) {
   const { renderer, target, useHemiOctahedron } = params;
@@ -77,7 +79,7 @@ export function createTextureAtlas(params) {
 }
 
 /**
- *
+ * 渲染单个精灵
  */
 function renderSprite(params) {
   const { row, col, spritesPerSide, spriteSize, useHemiOctahedron, renderer, target, boundingSphere, cameraFactor } = params;
@@ -102,7 +104,7 @@ function renderSprite(params) {
 }
 
 /**
- *
+ * 更新相机参数
  */
 function updateCamera(boundingSphere, cameraFactor) {
   sharedCamera.left = -boundingSphere.radius;
@@ -117,7 +119,7 @@ function updateCamera(boundingSphere, cameraFactor) {
 }
 
 /**
- *
+ * 设置渲染器状态
  */
 function setupRenderer(renderer, atlasSize) {
   const oldState = {
@@ -128,6 +130,9 @@ function setupRenderer(renderer, atlasSize) {
     pixelRatio: renderer.getPixelRatio(),
     scissor: sharedScissor.clone(),
     viewport: sharedViewport.clone(),
+    toneMapping: renderer.toneMapping,
+    toneMappingExposure: renderer.toneMappingExposure,
+    outputColorSpace: renderer.outputColorSpace
   };
 
   renderer.getScissor(sharedScissor);
@@ -164,6 +169,10 @@ function setupRenderer(renderer, atlasSize) {
   renderer.setPixelRatio(1);
   renderer.setClearAlpha(0);
   renderer.setClearColor(0x000000, 0);
+  // Align tonemapping/exposure/colorSpace with runtime to reduce color shift
+  renderer.toneMapping = oldState.toneMapping;
+  renderer.toneMappingExposure = oldState.toneMappingExposure;
+  renderer.outputColorSpace = oldState.outputColorSpace;
 
   // Fix: Clear atlas with neutral values to prevent mipmap bleeding
   clearAtlas(renderer, renderTarget);
@@ -172,7 +181,7 @@ function setupRenderer(renderer, atlasSize) {
 }
 
 /**
- *
+ * 清除图集
  */
 function clearAtlas(renderer, renderTarget) {
   const fullScreenQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.RawShaderMaterial({
@@ -207,7 +216,7 @@ function clearAtlas(renderer, renderTarget) {
 }
 
 /**
- *
+ * 恢复渲染器状态
  */
 function restoreRenderer(renderer, state) {
   renderer.setRenderTarget(state.renderTarget);
@@ -216,10 +225,13 @@ function restoreRenderer(renderer, state) {
   renderer.setScissor(state.scissor.x, state.scissor.y, state.scissor.z, state.scissor.w);
   renderer.setPixelRatio(state.pixelRatio);
   renderer.setClearColor(state.clearColor, state.clearAlpha);
+  renderer.toneMapping = state.toneMapping;
+  renderer.toneMappingExposure = state.toneMappingExposure;
+  renderer.outputColorSpace = state.outputColorSpace;
 }
 
 /**
- *
+ * 创建烘焙八面体贴图图集j
  */
 function createAtlasRenderTarget(atlasSize) {
   const multiCtor = THREE.WebGLMultipleRenderTargets;
@@ -350,6 +362,7 @@ function createMaterial(originalMaterial) {
     fragmentShader: atlasFragmentShader,
     glslVersion: THREE.GLSL3,
     transparent: material.transparent,
+    vertexColors: material.vertexColors,
     side: material.side,
     alphaTest: material.alphaTest,
     alphaHash: material.alphaHash,

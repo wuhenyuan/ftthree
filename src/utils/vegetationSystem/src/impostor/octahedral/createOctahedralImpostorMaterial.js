@@ -1,7 +1,14 @@
+﻿/* eslint-disable no-nested-ternary */
 /* eslint-disable import/prefer-default-export */
 import * as THREE from 'three';
 import { createTextureAtlas } from './createTextureAtlas';
-import { impostorMapFragment, impostorNormalFragmentBegin, impostorParamsFragment, impostorParamsVertex, impostorVertex } from './shaderChunks';
+import {
+  impostorMapFragment,
+  impostorNormalFragmentBegin,
+  impostorParamsFragment,
+  impostorParamsVertex,
+  impostorVertex
+} from './shaderChunks';
 
 /**
  * @param parameters
@@ -17,7 +24,26 @@ export function createOctahedralImpostorMaterial(parameters) {
     throw new Error('createOctahedralImpostorMaterial: useHemiOctahedron is required.');
   }
 
+  const colorGain = parameters.colorGain
+    ? parameters.colorGain.isVector3
+      ? parameters.colorGain.clone()
+      : new THREE.Vector3(
+          parameters.colorGain.x ?? parameters.colorGain[0] ?? 1.16,
+          parameters.colorGain.y ?? parameters.colorGain[1] ?? 1.16,
+          parameters.colorGain.z ?? parameters.colorGain[2] ?? 1.16
+        )
+    : new THREE.Vector3(1.16, 1.16, 1.16);
+  const colorGamma = parameters.colorGamma ?? 0.99;
+  const colorSaturation = parameters.colorSaturation ?? 1.67;
+
   const atlas = createTextureAtlas(parameters);
+
+  // Debug renderer exposure/tonemapping to compare with atlas (no tonemapping baked)
+  const exposure =
+    parameters.renderer?.toneMappingExposure ?? parameters.renderer?.renderer?.toneMappingExposure;
+  if (exposure !== undefined) {
+    console.info('[Impostor] renderer toneMappingExposure', exposure);
+  }
 
   // eslint-disable-next-line new-cap
   const material = new parameters.baseType();
@@ -30,8 +56,8 @@ export function createOctahedralImpostorMaterial(parameters) {
   atlas.albedo.minFilter = THREE.LinearMipmapLinearFilter;
   atlas.albedo.magFilter = THREE.LinearFilter;
   atlas.albedo.generateMipmaps = true;
-  atlas.albedo.colorSpace = THREE.LinearSRGBColorSpace;  // Texture data is Linear, avoid double gamma correction
-  atlas.albedo.anisotropy = 16;  // 提高各向异性过滤
+  atlas.albedo.colorSpace = THREE.LinearSRGBColorSpace;
+  atlas.albedo.anisotropy = 16; // ��߸������Թ�??
   atlas.albedo.needsUpdate = true;
 
   atlas.orm.minFilter = THREE.LinearMipmapLinearFilter;
@@ -54,7 +80,17 @@ export function createOctahedralImpostorMaterial(parameters) {
   material.ezImpostorUniforms = {
     spritesPerSide: { value: spritesPerSide },
     alphaClamp: { value: alphaClamp },
-    transform: { value: new THREE.Matrix4().makeScale(scale, scale, scale).setPosition(translation) },
+    transform: {
+      value: new THREE.Matrix4().makeScale(scale, scale, scale).setPosition(translation)
+    },
+    ezColorGain: { value: colorGain },
+    ezColorGamma: { value: colorGamma },
+    ezColorSaturation: { value: colorSaturation }
+  };
+  material.userData.ezImpostorColor = {
+    gain: colorGain,
+    gamma: colorGamma,
+    saturation: colorSaturation
   };
 
   if (material instanceof THREE.MeshStandardMaterial) {
@@ -89,8 +125,11 @@ function overrideMaterialCompilation(material) {
     const usesOrm = !!material.ezImpostorDefines?.EZ_USE_ORM;
 
     shader.fragmentShader = shader.fragmentShader
-      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `${impostorMapFragment}
- vec4 diffuseColor = vec4( diffuse, opacity );`)
+      .replace(
+        'vec4 diffuseColor = vec4( diffuse, opacity );',
+        `${impostorMapFragment}
+ vec4 diffuseColor = vec4( diffuse, opacity );`
+      )
       .replace('#include <clipping_planes_pars_fragment>', impostorParamsFragment)
       .replace('#include <normal_fragment_begin>', `${impostorNormalFragmentBegin}`)
       .replace('#include <normal_fragment_maps>', '// #include <normal_fragment_maps>')
@@ -98,11 +137,23 @@ function overrideMaterialCompilation(material) {
 
     if (usesOrm) {
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef EZ_USE_ORM\nroughnessFactor = clamp(roughnessFactor * ezRoughnessSample, 0.0, 1.0);\n#endif')
-        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n#ifdef EZ_USE_ORM\nmetalnessFactor = clamp(metalnessFactor * ezMetalnessSample, 0.0, 1.0);\n#endif')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n#ifdef EZ_USE_ORM\n#ifdef USE_AOMAP\nambientOcclusion = clamp(ezOcclusionSample, 0.0, 1.0);\n#else\nfloat ambientOcclusion = clamp(ezOcclusionSample, 0.0, 1.0);\n#endif\n#endif');
+        .replace(
+          '#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\n#ifdef EZ_USE_ORM\nroughnessFactor = clamp(roughnessFactor * ezRoughnessSample, 0.0, 1.0);\n#endif'
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          '#include <metalnessmap_fragment>\n#ifdef EZ_USE_ORM\nmetalnessFactor = clamp(metalnessFactor * ezMetalnessSample, 0.0, 1.0);\n#endif'
+        )
+        .replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\n#ifdef EZ_USE_ORM\n#ifdef USE_AOMAP\nambientOcclusion = clamp(ezOcclusionSample, 0.0, 1.0);\n#else\nfloat ambientOcclusion = clamp(ezOcclusionSample, 0.0, 1.0);\n#endif\n#endif'
+        );
     } else {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>');
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <aomap_fragment>',
+        '#include <aomap_fragment>'
+      );
     }
 
     onBeforeCompileBase?.call(material, shader, renderer);
@@ -119,4 +170,6 @@ function overrideMaterialCompilation(material) {
     return `ez_${hemiOcta}_${transparent}_${useNormal}_${useOrm}_${baseKey}`;
   };
 }
+
+
 

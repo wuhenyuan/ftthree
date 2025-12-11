@@ -1,4 +1,5 @@
-export const impostorParamsVertex = /* glsl */`
+// 八面体植被impostor着色器代码块
+export const impostorParamsVertex = /* glsl */ `
 #include <clipping_planes_pars_vertex>
 
 uniform mat4 transform;
@@ -87,7 +88,8 @@ vec2 projectToPlaneUV(vec3 normal, vec3 tangent, vec3 bitangent, vec3 cameraPosi
 }
 `;
 
-export const impostorVertex = /* glsl */`
+// 八面体impostor顶点着色器主函数
+export const impostorVertex = /* glsl */ `
 vec2 spritesMinusOne = vec2(spritesPerSide - 1.0);
 
 #if defined USE_INSTANCING || defined USE_EZ_INSTANCING_INDIRECT
@@ -138,11 +140,15 @@ mvPosition = modelViewMatrix * mvPosition;
 gl_Position = projectionMatrix * mvPosition;
 `;
 
-export const impostorParamsFragment = /* glsl */`
+// 八面体impostor片元着色器代码块
+export const impostorParamsFragment = /* glsl */ `
 #include <clipping_planes_pars_fragment>
 
 uniform float spritesPerSide;
 uniform float alphaClamp;
+uniform vec3 ezColorGain;
+uniform float ezColorGamma;
+uniform float ezColorSaturation;
 
 flat varying vec4 vSpritesWeight;
 flat varying vec2 vSprite1;
@@ -175,6 +181,7 @@ float ezMetalnessSample = 1.0;
 #endif
 `;
 
+// 八面体impostor贴图采样片元着色器代码块
 export const impostorMapFragment = /* glsl */ `
 float spriteSize = 1.0 / spritesPerSide;
 
@@ -219,8 +226,12 @@ if (vSpritesWeight.x >=  test) {
 
 vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
 
-// Brightness compensation removed to match original model color
-blendedColor.rgb *= 1.8;
+// 微调亮度/饱和度（可运行时调节），减轻 impostor 偏暗偏黄
+vec3 colorAdjusted = pow(blendedColor.rgb, vec3(ezColorGamma));
+colorAdjusted = clamp(colorAdjusted * ezColorGain, 0.0, 1.0);
+vec3 gray = vec3(dot(colorAdjusted, vec3(0.299, 0.587, 0.114)));
+colorAdjusted = mix(gray, colorAdjusted, ezColorSaturation);
+blendedColor.rgb = clamp(colorAdjusted, 0.0, 1.0);
 
 if (blendedColor.a <= alphaClamp) discard;
 
@@ -236,12 +247,14 @@ ezMetalnessSample = blendedOrm.b;
 
 `;
 
-export const impostorNormalFragmentBegin = /* glsl */`
+// 八面体impostor法线计算片元着色器代码块
+export const impostorNormalFragmentBegin = /* glsl */ `
 vec3 normal = blendNormals(uv1, uv2, uv3);
 vec3 nonPerturbedNormal = normal;
 `;
 
-export const atlasVertexShader = /* glsl */`
+// 八面体impostor法线片元着色器代码块
+export const atlasVertexShader = /* glsl */ `
 // got by merging basic, normal, depth material 
 #define NORMAL
 #if defined( FLAT_SHADED ) || defined( USE_BUMPMAP ) || defined( USE_NORMALMAP_TANGENTSPACE )
@@ -278,7 +291,8 @@ void main() {
 }
 `;
 
-export const atlasFragmentShader = /* glsl */`
+// 八面体impostor贴图片元着色器代码块
+export const atlasFragmentShader = /* glsl */ `
 #define NORMAL
 uniform vec3 diffuse;
 uniform float opacity;
@@ -360,7 +374,8 @@ void main() {
 }
 `;
 
-export const atlasClearVertexShader = /* glsl */`
+// 清除贴图用的顶点着色器
+export const atlasClearVertexShader = /* glsl */ `
 precision highp float;
 in vec3 position;
 void main() {
@@ -368,7 +383,8 @@ void main() {
 }
 `;
 
-export const atlasClearFragmentShader = /* glsl */`
+// 清除贴图用的片元着色器
+export const atlasClearFragmentShader = /* glsl */ `
 precision highp float;
 layout(location = 0) out vec4 gAlbedo;
 layout(location = 1) out vec4 gNormalDepth;
@@ -385,4 +401,3 @@ void main() {
     gOrm = vec4( 1.0, roughness, metalness, 0.0 );
 }
 `;
-

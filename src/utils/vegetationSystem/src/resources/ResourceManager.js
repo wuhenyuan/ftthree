@@ -1,19 +1,19 @@
-/* eslint-disable import/named */
+﻿/* eslint-disable import/named */
 import * as THREE from 'three';
 import { acquireMaterial, releaseMaterial, registerDescriptors } from './MaterialRegistry';
 import { createOctahedralImpostorMaterial } from '../impostor/octahedral';
 
 /**
- * BufferGeometryLoader 实例，用于将 JSON 数据反序列化为 THREE 几何。
+ * BufferGeometryLoader 瀹炰緥锛岀敤浜庡皢 JSON 鏁版嵁鍙嶅簭鍒楀寲涓?THREE 鍑犱綍銆?
  */
 const geometryLoader = new THREE.BufferGeometryLoader();
 
 /**
- * 几何缓存条目，记录几何体本身与引用计数。
+ * 鍑犱綍缂撳瓨鏉＄洰锛岃褰曞嚑浣曚綋鏈韩涓庡紩鐢ㄨ鏁般€?
  */
 
 /**
- * 维护按路径索引的几何缓存，避免重复解析与内存浪费。
+ * 缁存姢鎸夎矾寰勭储寮曠殑鍑犱綍缂撳瓨锛岄伩鍏嶉噸澶嶈В鏋愪笌鍐呭瓨娴垂銆?
  */
 const geometryCache = new Map();
 
@@ -41,7 +41,7 @@ function cloneTextureForBaking(texture, prop) {
   cloned.generateMipmaps = true;
   cloned.anisotropy = texture.anisotropy;
 
-  // 颜色贴图使用 sRGB，其余沿用原设置
+  // 棰滆壊璐村浘浣跨敤 sRGB锛屽叾浣欐部鐢ㄥ師璁剧疆
   if (prop === 'map' || prop === 'emissiveMap') {
     cloned.colorSpace = THREE.SRGBColorSpace;
   } else {
@@ -84,11 +84,11 @@ function cloneMaterialForBaking(material) {
 
 
 /**
- * 根据 URL 加载几何（浏览器环境通过 fetch 获取），并附带引用计数。
- * 注意：当前仅支持内存模式，pathOrUrl 参数保留但实际不会被使用（因为路径始终为 null）。
+ * 鏍规嵁 URL 鍔犺浇鍑犱綍锛堟祻瑙堝櫒鐜閫氳繃 fetch 鑾峰彇锛夛紝骞堕檮甯﹀紩鐢ㄨ鏁般€?
+ * 娉ㄦ剰锛氬綋鍓嶄粎鏀寔鍐呭瓨妯″紡锛宲athOrUrl 鍙傛暟淇濈暀浣嗗疄闄呬笉浼氳浣跨敤锛堝洜涓鸿矾寰勫缁堜负 null锛夈€?
  */
 async function loadGeometryFromPath(pathOrUrl) {
-  // 如果路径为 null（内存模式），直接返回 undefined
+  // 濡傛灉璺緞涓?null锛堝唴瀛樻ā寮忥級锛岀洿鎺ヨ繑鍥?undefined
   if (!pathOrUrl) {
     return undefined;
   }
@@ -99,7 +99,7 @@ async function loadGeometryFromPath(pathOrUrl) {
     return entry.geometry;
   }
 
-  // 浏览器环境通过 fetch 获取资源（仅用于兼容性，实际不会被调用）
+  // 娴忚鍣ㄧ幆澧冮€氳繃 fetch 鑾峰彇璧勬簮锛堜粎鐢ㄤ簬鍏煎鎬э紝瀹為檯涓嶄細琚皟鐢級
   const response = await fetch(pathOrUrl);
   if (!response.ok) {
     console.warn('[ResourceManager] Failed to fetch geometry', pathOrUrl, response.statusText);
@@ -110,7 +110,7 @@ async function loadGeometryFromPath(pathOrUrl) {
   const geometry = geometryLoader.parse(json);
   geometry.computeBoundingSphere();
 
-  // 首次加载时写入缓存，并记录引用计数。
+  // 棣栨鍔犺浇鏃跺啓鍏ョ紦瀛橈紝骞惰褰曞紩鐢ㄨ鏁般€?
   geometryCache.set(pathOrUrl, {
     geometry,
     refCount: 1,
@@ -120,11 +120,11 @@ async function loadGeometryFromPath(pathOrUrl) {
 }
 
 /**
- * ResourceManager 负责加载、缓存并引用计数每个树模板的几何与材质。
+ * ResourceManager 璐熻矗鍔犺浇銆佺紦瀛樺苟寮曠敤璁℃暟姣忎釜鏍戞ā鏉跨殑鍑犱綍涓庢潗璐ㄣ€?
  */
 export class ResourceManager {
   /**
-   * 已加载模板的索引表，key 由预设/变体/LOD 组合而成。
+   * 宸插姞杞芥ā鏉跨殑绱㈠紩琛紝key 鐢遍璁?鍙樹綋/LOD 缁勫悎鑰屾垚銆?
    */
   loaded = new Map();
 
@@ -146,8 +146,8 @@ export class ResourceManager {
       alphaClamp: options?.alphaClamp ?? 0.3,
       useHemiOctahedron: options?.useHemiOctahedron ?? true,
       cameraFactor: options?.cameraFactor ?? 1.0,
-      // 默认使用 MeshStandardMaterial（PBR 材质，光照更真实）
-      baseMaterial: options?.baseMaterial ?? THREE.MeshStandardMaterial,
+      // 榛樿浣跨敤 MeshStandardMaterial锛圥BR 鏉愯川锛屽厜鐓ф洿鐪熷疄锛?
+      baseMaterial: options?.baseMaterial ?? THREE.MeshStandardMaterial
     };
   }
 
@@ -161,14 +161,15 @@ export class ResourceManager {
       alphaClamp: options.alphaClamp ?? this.impostorOptions.alphaClamp,
       useHemiOctahedron: options.useHemiOctahedron ?? this.impostorOptions.useHemiOctahedron,
       cameraFactor: options.cameraFactor ?? this.impostorOptions.cameraFactor,
-      // 如果用户指定了 baseMaterial，使用用户指定的；否则保持默认的 MeshStandardMaterial
-      baseMaterial: options.baseMaterial ?? this.impostorOptions.baseMaterial ?? THREE.MeshStandardMaterial,
+      // 濡傛灉鐢ㄦ埛鎸囧畾浜?baseMaterial锛屼娇鐢ㄧ敤鎴锋寚瀹氱殑锛涘惁鍒欎繚鎸侀粯璁ょ殑 MeshStandardMaterial
+      baseMaterial:
+        options.baseMaterial ?? this.impostorOptions.baseMaterial ?? THREE.MeshStandardMaterial
     };
     this.clearImpostorCache();
   }
 
   /**
-   * 加载指定模板资源，若命中缓存则增加引用计数后直接返回。
+   * 鍔犺浇鎸囧畾妯℃澘璧勬簮锛岃嫢鍛戒腑缂撳瓨鍒欏鍔犲紩鐢ㄨ鏁板悗鐩存帴杩斿洖銆?
    */
   async loadTemplate(handle, lod = 0) {
     const key = ResourceManager.handleKey(handle, lod);
@@ -182,12 +183,14 @@ export class ResourceManager {
       registerDescriptors(handle.materialDescriptors);
     }
 
-    const lodEntry = handle.lodMap?.[lod] ?? (lod === 0
-      ? {
-        resources: handle.resources,
-        inMemory: handle.inMemory,
-      }
-      : undefined);
+    const lodEntry =
+      handle.lodMap?.[lod] ??
+      (lod === 0
+        ? {
+            resources: handle.resources,
+            inMemory: handle.inMemory
+          }
+        : undefined);
 
     if (!lodEntry) {
       throw new Error(`[ResourceManager] Missing LOD ${lod} resources for preset ${handle.preset}`);
@@ -227,9 +230,9 @@ export class ResourceManager {
       new THREE.Vector3(
         handle.boundingSphere.center[0],
         handle.boundingSphere.center[1],
-        handle.boundingSphere.center[2],
+        handle.boundingSphere.center[2]
       ),
-      handle.boundingSphere.radius,
+      handle.boundingSphere.radius
     );
 
     let branchMaterial;
@@ -266,13 +269,16 @@ export class ResourceManager {
       refCount: 1,
       branchSource,
       leafSource,
-      impostorKey,
+      impostorKey
     };
 
     this.loaded.set(key, entry);
     return entry;
   }
 
+  /**
+   * 鑾峰彇鍏潰浣撳亣妯″瀷璧勬簮锛岃嫢鍛戒腑缂撳瓨鍒欏鍔犲紩鐢ㄨ鏁板悗鐩存帴杩斿洖銆?
+   */
   async acquireImpostorAsset(handle) {
     const cacheKey = `${handle.preset}::${handle.variant}`;
     const existing = this.impostorCache.get(cacheKey);
@@ -283,10 +289,24 @@ export class ResourceManager {
 
     const baseResource = await this.loadTemplate(handle, 0);
     try {
+      // Debug: log colorSpace of source textures to diagnose sRGB/Linear mismatches
+      const logColorSpace = (material, label) => {
+        const tex = material?.map;
+        if (tex) {
+          // console.info(
+          //   `[Impostor Bake] ${label} map colorSpace=${tex.colorSpace} name=${tex.name ?? tex.uuid}`
+          // );
+        } else {
+          console.info(`[Impostor Bake] ${label} map: none`);
+        }
+      };
+      logColorSpace(baseResource.branchMaterial, 'branchMaterial');
+      logColorSpace(baseResource.leafMaterial, 'leafMaterial');
+
       const group = new THREE.Group();
       const disposableMaterials = [];
 
-      // 为烘焙阶段创建高保真材质副本，避免运行时材质的采样优化影响结果
+      // 涓虹儤鐒欓樁娈靛垱寤洪珮淇濈湡鏉愯川鍓湰锛岄伩鍏嶈繍琛屾椂鏉愯川鐨勯噰鏍蜂紭鍖栧奖鍝嶇粨鏋?
       const branchMaterial = cloneMaterialForBaking(baseResource.branchMaterial);
       const leafMaterial = cloneMaterialForBaking(baseResource.leafMaterial);
 
@@ -311,15 +331,15 @@ export class ResourceManager {
       const center = new THREE.Vector3(
         handle.boundingSphere.center[0],
         handle.boundingSphere.center[1],
-        handle.boundingSphere.center[2],
+        handle.boundingSphere.center[2]
       );
       const scale = handle.boundingSphere.radius * 2;
 
-      // 确定基础材质类型：使用预留材质或原模型的材质类型
-      // 默认使用 MeshStandardMaterial（PBR 材质，光照更真实）
+      // 纭畾鍩虹鏉愯川绫诲瀷锛氫娇鐢ㄩ鐣欐潗璐ㄦ垨鍘熸ā鍨嬬殑鏉愯川绫诲瀷
+      // 榛樿浣跨敤 MeshStandardMaterial锛圥BR 鏉愯川锛屽厜鐓ф洿鐪熷疄锛?
       let baseMaterialType = THREE.MeshStandardMaterial;
 
-      // 优先检查预留材质或原模型的材质类型
+      // 浼樺厛妫€鏌ラ鐣欐潗璐ㄦ垨鍘熸ā鍨嬬殑鏉愯川绫诲瀷
       const sourceMaterial = baseResource.branchMaterial || baseResource.leafMaterial;
       if (sourceMaterial) {
         if (sourceMaterial instanceof THREE.MeshStandardMaterial) {
@@ -331,7 +351,7 @@ export class ResourceManager {
         }
       }
 
-      // 如果用户显式指定了 baseMaterial，使用用户指定的（优先级最高）
+      // 濡傛灉鐢ㄦ埛鏄惧紡鎸囧畾浜?baseMaterial锛屼娇鐢ㄧ敤鎴锋寚瀹氱殑锛堜紭鍏堢骇鏈€楂橈級
       if (this.impostorOptions.baseMaterial) {
         baseMaterialType = this.impostorOptions.baseMaterial;
       }
@@ -346,21 +366,22 @@ export class ResourceManager {
         baseType: baseMaterialType,
         scale,
         translation: center,
-        cameraFactor: this.impostorOptions.cameraFactor,
+        cameraFactor: this.impostorOptions.cameraFactor
       });
 
-      // 复制预留材质或原模型的材质属性到 impostor 材质，确保光照效果一致
-      // aoMap 应该在运行时由材质自动应用，而不是烘焙到 albedo 中
+      // 澶嶅埗棰勭暀鏉愯川鎴栧師妯″瀷鐨勬潗璐ㄥ睘鎬у埌 impostor 鏉愯川锛岀‘淇濆厜鐓ф晥鏋滀竴鑷?
+      // aoMap 搴旇鍦ㄨ繍琛屾椂鐢辨潗璐ㄨ嚜鍔ㄥ簲鐢紝鑰屼笉鏄儤鐒欏埌 albedo 涓?
       const finalSourceMaterial = baseResource.branchMaterial || baseResource.leafMaterial;
+      console.info('[Impostor Bake] source material type/envMap', { preset: handle.preset, type: finalSourceMaterial?.constructor?.name, hasEnv: !!finalSourceMaterial?.envMap });
       if (finalSourceMaterial) {
         const sourceMat = finalSourceMaterial;
 
-        // 首先复制基础颜色，确保材质有正确的颜色
+        // 棣栧厛澶嶅埗鍩虹棰滆壊锛岀‘淇濇潗璐ㄦ湁姝ｇ‘鐨勯鑹?
         if ('color' in material && 'color' in sourceMat) {
           material.color.copy(sourceMat.color);
         }
 
-        // 复制 aoMap 到运行时材质，这样 MeshPhongMaterial 会自动应用它
+        // 澶嶅埗 aoMap 鍒拌繍琛屾椂鏉愯川锛岃繖鏍?MeshPhongMaterial 浼氳嚜鍔ㄥ簲鐢ㄥ畠
         const usesBakedOrm = !!material.ezImpostorDefines?.EZ_USE_ORM;
 
         if (!usesBakedOrm && sourceMat.aoMap) {
@@ -368,38 +389,56 @@ export class ResourceManager {
           material.aoMapIntensity = sourceMat.aoMapIntensity ?? 1;
         }
 
-        // 复制 Standard 材质特定属性（PBR）
-        if (material instanceof THREE.MeshStandardMaterial && finalSourceMaterial instanceof THREE.MeshStandardMaterial) {
+        // 澶嶅埗 Standard 鏉愯川鐗瑰畾灞炴€э紙PBR锛?
+        if (
+          material instanceof THREE.MeshStandardMaterial &&
+          finalSourceMaterial instanceof THREE.MeshStandardMaterial
+        ) {
           material.roughness = sourceMat.roughness ?? 0.9;
           material.metalness = sourceMat.metalness ?? 0.0;
           material.emissive.copy(sourceMat.emissive);
           material.emissiveIntensity = sourceMat.emissiveIntensity ?? 1.0;
-          // 复制环境贴图相关
+          // 澶嶅埗鐜璐村浘鐩稿叧
           if (sourceMat.envMap) {
+            console.info('[Impostor Bake] source envMap detected', {
+              preset: handle.preset,
+              envMap: sourceMat.envMap?.uuid ?? sourceMat.envMap,
+              envMapIntensity: sourceMat.envMapIntensity
+            });
             material.envMap = sourceMat.envMap;
             material.envMapIntensity = sourceMat.envMapIntensity ?? 1.0;
+            console.info('[Impostor Bake] envMap applied to impostor material', {
+              preset: handle.preset,
+              envMap: material.envMap?.uuid ?? material.envMap,
+              envMapIntensity: material.envMapIntensity
+            });
+          } else {
+            console.info('[Impostor Bake] source material has NO envMap', { preset: handle.preset });
           }
         }
 
-        // 复制 Phong 材质特定属性
-        if (material instanceof THREE.MeshPhongMaterial && finalSourceMaterial instanceof THREE.MeshPhongMaterial) {
+        // 澶嶅埗 Phong 鏉愯川鐗瑰畾灞炴€?
+        if (
+          material instanceof THREE.MeshPhongMaterial &&
+          finalSourceMaterial instanceof THREE.MeshPhongMaterial
+        ) {
           material.shininess = sourceMat.shininess;
           material.specular.copy(sourceMat.specular);
           material.emissive.copy(sourceMat.emissive);
-          // 复制环境光反射系数
+          // 澶嶅埗鐜鍏夊弽灏勭郴鏁?
           if ('reflectivity' in sourceMat) {
             material.reflectivity = sourceMat.reflectivity;
           }
         }
       } else {
-        // 如果没有源材质，至少设置一个默认的白色
+        // 濡傛灉娌℃湁婧愭潗璐紝鑷冲皯璁剧疆涓€涓粯璁ょ殑鐧借壊
         // eslint-disable-next-line no-lonely-if
         if ('color' in material) {
           material.color.setHex(0xffffff);
         }
       }
 
-      disposableMaterials.forEach((mat) => mat.dispose());
+      disposableMaterials.forEach(mat => mat.dispose());
 
       const asset = {
         key: cacheKey,
@@ -407,10 +446,10 @@ export class ResourceManager {
         textures: {
           albedo: atlas.albedo,
           normalDepth: atlas.normalDepth,
-          orm: atlas.orm,
+          orm: atlas.orm
         },
         renderTarget: atlas.renderTarget,
-        refCount: 1,
+        refCount: 1
       };
 
       // eslint-disable-next-line no-param-reassign
@@ -419,7 +458,7 @@ export class ResourceManager {
         spritesPerSide: this.impostorOptions.spritesPerSide,
         textureSize: this.impostorOptions.textureSize,
         alphaClamp: this.impostorOptions.alphaClamp,
-        useHemiOctahedron: this.impostorOptions.useHemiOctahedron,
+        useHemiOctahedron: this.impostorOptions.useHemiOctahedron
       };
 
       this.impostorCache.set(cacheKey, asset);
@@ -451,7 +490,7 @@ export class ResourceManager {
   }
 
   clearImpostorCache() {
-    this.impostorCache.forEach((asset) => {
+    this.impostorCache.forEach(asset => {
       asset.material.dispose();
       asset.textures.albedo.dispose();
       asset.textures.normalDepth.dispose();
@@ -467,13 +506,13 @@ export class ResourceManager {
       }
     });
 
-    keysToRemove.forEach((key) => {
+    keysToRemove.forEach(key => {
       this.loaded.delete(key);
     });
   }
 
   /**
-   * 释放模板资源，引用计数归零时会同步清理几何与材质。
+   * 閲婃斁妯℃澘璧勬簮锛屽紩鐢ㄨ鏁板綊闆舵椂浼氬悓姝ユ竻鐞嗗嚑浣曚笌鏉愯川銆?
    */
   releaseTemplate(handle, lod = 0) {
     const key = ResourceManager.handleKey(handle, lod);
@@ -549,10 +588,10 @@ export class ResourceManager {
   }
 
   /**
-   * 清空所有加载的资源缓存，通常在系统重置或退出时调用。
+   * 娓呯┖鎵€鏈夊姞杞界殑璧勬簮缂撳瓨锛岄€氬父鍦ㄧ郴缁熼噸缃垨閫€鍑烘椂璋冪敤銆?
    */
   clear() {
-    this.loaded.forEach((entry) => {
+    this.loaded.forEach(entry => {
       if (entry.branchSource === 'memory') {
         entry.branchGeometry?.dispose();
       }
@@ -569,7 +608,7 @@ export class ResourceManager {
     });
     this.loaded.clear();
 
-    geometryCache.forEach((cacheEntry) => {
+    geometryCache.forEach(cacheEntry => {
       cacheEntry.geometry.dispose();
     });
     geometryCache.clear();
@@ -579,4 +618,7 @@ export class ResourceManager {
 }
 
 export default ResourceManager;
+
+
+
 

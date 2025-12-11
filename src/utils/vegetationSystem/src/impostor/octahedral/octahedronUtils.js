@@ -4,6 +4,12 @@ const absolute = new THREE.Vector3();
 const octant = new THREE.Vector3();
 const octahedron = new THREE.Vector3();
 
+/**
+ * 转换半八面体网格坐标到方向向量 
+ * @param {THREE.Vector2} grid 
+ * @param {THREE.Vector3} target 
+ * @returns 
+ */
 export function hemiOctaGridToDir(grid, target = new THREE.Vector3()) {
   target.set(grid.x - grid.y, 0, -1 + grid.x + grid.y);
   target.y = 1 - Math.abs(target.x) - Math.abs(target.z);
