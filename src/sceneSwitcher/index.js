@@ -61,6 +61,7 @@ export default class SceneSwitcher {
     this.loading = true;
     this.commonFloorSceneCacheNode = [];
 
+    // 兼容切换关卡移除释放内存与内存管理冲突问题
     this.app.objectManger.modelLayer._skipDisposeGeommetry = this.loading;
     this.app.objectManger.layer._skipDisposeGeommetry = this.loading;
 

@@ -339,6 +339,14 @@ class MathTool {
   }
 
   /**
+   * @description 生成随机uuid 简短版
+   *  @returns {string}
+   */
+  static generateUUID2() {
+    return MathUtils.generateUUID2();
+  }
+
+  /**
    * @description 限制数值在范围内
    * @param {number}value - 当前值
    * @param {number}min - 最小值

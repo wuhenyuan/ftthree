@@ -194,6 +194,10 @@ export default class LayerProxy extends BaseProxy {
     super.removeFromParent(this);
     ObjectUtils.utilsTraverseData(this, object => {
       if (object !== this) {
+        if (this.app.sceneSwitcher?.running && object.isModel && object.node.instance.instanceMatrix) {
+           object.node.instance.instanceMatrix = [];
+           object.node.instance.instancCount = 0;
+        }
         // remove child proxy
         object.removeFromParent();
         // proxy的node的层级关系不一定和proxy对应额外处理

@@ -544,6 +544,7 @@ export default class ModelNode extends BaseNode {
     if (
       this.instance &&
       this.proxyGroup &&
+      this.instance.instanceMatrix.length && 
       this.instance.instanceMatrix.includes(this.proxyGroup.matrix)
     ) {
       this.instance.instancCount--;

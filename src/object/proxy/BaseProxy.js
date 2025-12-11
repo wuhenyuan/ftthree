@@ -17,9 +17,9 @@ class BaseProxy extends Base {
 
     // 绑定标识
     this.name = BaseUtils.parseValue(params.name, '');
-    this.uuid = params.uuid || MathTool.generateUUID();
+    this.uuid = params.uuid || MathTool.generateUUID2();
     this.type = BaseUtils.parseValue(params.type, '');
-    this.bindId(params.isProxy ? MathTool.generateUUID() : params.id); // 克隆状态下不覆盖id，使用默认id
+    this.bindId(params.isProxy ? MathTool.generateUUID2() + MathTool.generateUUID2() : params.id); // 克隆状态下不覆盖id，使用默认id
 
     this.isProxy = true;
     this.isAnimationPermit = true;
@@ -50,7 +50,7 @@ class BaseProxy extends Base {
    */
   bindId(id) {
     this.save2Tree(this.id);
-    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
+    this.id = id || MathTool.generateUUID();
     this.save2Tree(this.id, this); // 添加树中，后续方便查询
     this.setupUserData({ id: this.id });
   }
