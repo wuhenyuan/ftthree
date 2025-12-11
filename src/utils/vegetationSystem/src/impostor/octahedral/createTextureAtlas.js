@@ -169,10 +169,11 @@ function setupRenderer(renderer, atlasSize) {
   renderer.setPixelRatio(1);
   renderer.setClearAlpha(0);
   renderer.setClearColor(0x000000, 0);
-  // Align tonemapping/exposure/colorSpace with runtime to reduce color shift
+  // 烘焙时保持与运行时一致的设置，但输出到 Linear RenderTarget
+  // 注意：RenderTarget 不会应用 toneMapping，所以这里的设置主要影响 shader 的行为
   renderer.toneMapping = oldState.toneMapping;
   renderer.toneMappingExposure = oldState.toneMappingExposure;
-  renderer.outputColorSpace = oldState.outputColorSpace;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // RenderTarget 总是 Linear
 
   // Fix: Clear atlas with neutral values to prevent mipmap bleeding
   clearAtlas(renderer, renderTarget);
@@ -289,6 +290,15 @@ function createMaterial(originalMaterial) {
   const { metalnessMap } = material;
   const { aoMap } = material;
 
+  // 烘焙时的材质属性
+  console.log('[Atlas Bake] Material properties:', {
+    color: material.color.getHexString(),
+    opacity: material.opacity,
+    shininess: material.shininess,
+    specular: material.specular?.getHexString(),
+    emissive: material.emissive?.getHexString()
+  });
+  
   const uniforms = {
     diffuse: { value: material.color },
     opacity: { value: material.opacity },
@@ -300,6 +310,16 @@ function createMaterial(originalMaterial) {
   if (map) {
     uniforms.map = { value: map };
     uniforms.mapTransform = { value: map.matrix };
+    // Debug: 输出原贴图的详细信息
+    console.log('[Atlas] Source map info:', {
+      colorSpace: map.colorSpace,
+      encoding: map.encoding,
+      isSRGB: map.colorSpace === 'srgb' || map.encoding === 3001,
+      format: map.format,
+      type: map.type
+    });
+  } else {
+    console.log('[Atlas] No source map, using material.color:', material.color.getHexString());
   }
 
   if (alphaMap) {

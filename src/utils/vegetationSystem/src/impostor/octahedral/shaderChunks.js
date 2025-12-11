@@ -227,6 +227,7 @@ if (vSpritesWeight.x >=  test) {
 vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
 
 // 微调亮度/饱和度（可运行时调节），减轻 impostor 偏暗偏黄
+// 注意：如果 gain/gamma/saturation 都是 1.0，这段代码不会改变颜色
 vec3 colorAdjusted = pow(blendedColor.rgb, vec3(ezColorGamma));
 colorAdjusted = clamp(colorAdjusted * ezColorGain, 0.0, 1.0);
 vec3 gray = vec3(dot(colorAdjusted, vec3(0.299, 0.587, 0.114)));

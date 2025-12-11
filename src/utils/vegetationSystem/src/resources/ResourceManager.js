@@ -378,7 +378,14 @@ export class ResourceManager {
 
         // 棣栧厛澶嶅埗鍩虹棰滆壊锛岀‘淇濇潗璐ㄦ湁姝ｇ‘鐨勯鑹?
         if ('color' in material && 'color' in sourceMat) {
-          material.color.copy(sourceMat.color);
+          // 关键修复：烘焙时 atlas 已经包含了 material.color
+          // 运行时 impostor 材质的 color 应该设为白色，避免双重乘法
+          console.log('[Impostor] Source material color:', {
+            preset: handle.preset,
+            hex: '#' + sourceMat.color.getHexString()
+          });
+          material.color.setHex(0xffffff);
+          console.log('[Impostor] Impostor material color set to white to avoid double multiplication');
         }
 
         // 澶嶅埗 aoMap 鍒拌繍琛屾椂鏉愯川锛岃繖鏍?MeshPhongMaterial 浼氳嚜鍔ㄥ簲鐢ㄥ畠
@@ -394,8 +401,17 @@ export class ResourceManager {
           material instanceof THREE.MeshStandardMaterial &&
           finalSourceMaterial instanceof THREE.MeshStandardMaterial
         ) {
-          material.roughness = sourceMat.roughness ?? 0.9;
-          material.metalness = sourceMat.metalness ?? 0.0;
+          // 濡傛灉浣跨敤浜嗙儤鐒欑殑 ORM锛屽熀纭€鍊煎簲璁句负 1.0锛屽洜涓虹儤鐒欑殑 ORM 宸茬粡鍖呭惈浜嗗畬鏁寸殑鍊?
+          // 杩欐牱鍙互閬垮厤鍙岄噸涔樻硶瀵艰嚧鐨勯敊璇?
+          material.roughness = usesBakedOrm ? 1.0 : (sourceMat.roughness ?? 0.9);
+          material.metalness = usesBakedOrm ? 1.0 : (sourceMat.metalness ?? 0.0);
+          console.log('[Impostor] Material properties:', {
+            usesBakedOrm,
+            roughness: material.roughness,
+            metalness: material.metalness,
+            sourceRoughness: sourceMat.roughness,
+            sourceMetalness: sourceMat.metalness
+          });
           material.emissive.copy(sourceMat.emissive);
           material.emissiveIntensity = sourceMat.emissiveIntensity ?? 1.0;
           // 澶嶅埗鐜璐村浘鐩稿叧

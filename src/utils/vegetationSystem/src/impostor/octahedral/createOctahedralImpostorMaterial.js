@@ -24,6 +24,8 @@ export function createOctahedralImpostorMaterial(parameters) {
     throw new Error('createOctahedralImpostorMaterial: useHemiOctahedron is required.');
   }
 
+  // 颜色补偿参数 - 用于微调剩余的轻微色差
+  // 主要问题（双重乘法）已修复，这里只是微调
   const colorGain = parameters.colorGain
     ? parameters.colorGain.isVector3
       ? parameters.colorGain.clone()
@@ -53,16 +55,19 @@ export function createOctahedralImpostorMaterial(parameters) {
   material.normalMap = atlas.normalDepth;
 
   // Runtime material uses sRGB texture since we manually encoded to sRGB in the atlas shader
-  atlas.albedo.minFilter = THREE.LinearMipmapLinearFilter;
+  // Mipmap 璁剧疆锛氬鏋滃彂鐜拌繙澶勯鑹插彉娣℃垨鍙樻殫锛屽彲浠ュ皾璇曠鐢?mipmap
+  const useMipmaps = parameters.useMipmaps ?? true;
+  
+  atlas.albedo.minFilter = useMipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   atlas.albedo.magFilter = THREE.LinearFilter;
-  atlas.albedo.generateMipmaps = true;
+  atlas.albedo.generateMipmaps = useMipmaps;
   atlas.albedo.colorSpace = THREE.LinearSRGBColorSpace;
-  atlas.albedo.anisotropy = 16; // ��߸������Թ�??
+  atlas.albedo.anisotropy = 16;
   atlas.albedo.needsUpdate = true;
 
-  atlas.orm.minFilter = THREE.LinearMipmapLinearFilter;
+  atlas.orm.minFilter = useMipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   atlas.orm.magFilter = THREE.LinearFilter;
-  atlas.orm.generateMipmaps = true;
+  atlas.orm.generateMipmaps = useMipmaps;
   atlas.orm.colorSpace = THREE.LinearSRGBColorSpace;
   atlas.orm.needsUpdate = true;
 
@@ -100,6 +105,7 @@ export function createOctahedralImpostorMaterial(parameters) {
     material.metalnessMap = undefined;
     material.aoMap = undefined;
     material.needsUpdate = true;
+    console.log('[Impostor] Using baked ORM, material roughness/metalness will be multiplied with baked values');
   }
 
   // eslint-disable-next-line no-use-before-define
