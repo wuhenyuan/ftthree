@@ -296,6 +296,15 @@ export default class WorkerLoaders {
       // if (window.initTexture) initTextureAsync(renderer, roughnessMap);
     }
 
+    const emissiveMap = this.conversionToTexture(materialData.emissiveMap);
+    if (emissiveMap) {
+      // eslint-disable-next-line no-param-reassign
+      materialData.emissiveMap = emissiveMap;
+      renderer.initTexture(emissiveMap);
+      // if (window.initTexture) initTextureAsync(renderer, roughnessMap);
+    }
+
+
     if (materialData.normalScale) {
       // eslint-disable-next-line no-param-reassign
       materialData.normalScale = new Vector2().fromArray(materialData.normalScale);

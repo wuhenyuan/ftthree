@@ -52,13 +52,16 @@ export default class Indexdb {
         contentType === CommonKnownContentTypes.fbx ||
         contentType === CommonKnownContentTypes.FBX
       ) {
+        const t = Date.now();
         const dbCache = await this.app.sceneStorage.get(
           accessibleUrl,
           this.getDBStoreName(contentType)
         );
+        console.log(Date.now() - t);
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
           // console.log(1111111111111);
+          console.log(Date.now() - t);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
         }
         const files = await this.getFilesFromWorker(

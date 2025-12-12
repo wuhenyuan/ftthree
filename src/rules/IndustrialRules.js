@@ -119,7 +119,7 @@ export default class IndustrialRules {
       }
     }
 
-    if (this.app.isSceneEditing()) {
+    if (this.app.isSceneEditing() && object.node.model.boxLocal) {
       object.node.boxLocal = object.node.model.boxLocal.clone().applyMatrix4(object.node.matrixWorld);
     } else {
       ObjectUtils.utilsSetBoxLocal(object.node);

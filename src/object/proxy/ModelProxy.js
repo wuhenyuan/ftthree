@@ -127,7 +127,8 @@ export default class ModelProxy extends EffectProxy {
     try {
       // this.app.on(_loadingError.type, this._logLoadingError);
       let workerUrl = '';
-      if (this.app.isSceneEditing() && this.app.sceneSwitcher?.running && !this.app.sceneSwitcher.isParkScene) {
+      if (this.app.isSceneEditing() && (this.app.sceneSwitcher?.running && !this.app.sceneSwitcher.isParkScene || this.isIndustrialModel)) {
+      // if (this.app.isSceneEditing() && this.isIndustrialModel) {
         // 场景编辑环境下工业模型拼接辨识
         // eslint-disable-next-line no-param-reassign
         workerUrl = `${url  }|useWorker=true`;
