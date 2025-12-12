@@ -48,11 +48,14 @@ export default class InstancedMeshAdapter {
   }
 
   async init(options) {
+    const initStart = performance.now();
     const { scene, presets, templateHandles, capacities, lod, visibility, instancing, bounds } = options;
+
+    console.log(`[InstancedMeshAdapter] 🎨 开始初始化实例化适配器 - ${presets.length} 个预设`);
 
     this.dispose(scene);
     this.scene = scene;
-    this.bounds = bounds; // Store bounds
+    this.bounds = bounds;
     scene.add(this.group);
 
     this.impostorDistance = lod?.impostorDistance ?? null;
@@ -63,45 +66,45 @@ export default class InstancedMeshAdapter {
     this.forceLod0 = instancing?.forceLod0 ?? false;
     this.disableFrustumCulling = instancing?.disableFrustumCulling ?? false;
     this.lodDebugContext = instancing?.lodDebugContext ?? null;
+    
     if (!this.perObjectFrustumCulled) {
-      console.info(
-        '[InstancedMeshAdapter] Per-object frustum culling disabled; falling back to mesh-level culling.'
-      );
+      console.info('[InstancedMeshAdapter]   - 每对象视锥剔除已禁用');
     } else if (!this.useBVH) {
-      console.info('[InstancedMeshAdapter] BVH disabled; using linear per-instance culling.');
+      console.info('[InstancedMeshAdapter]   - BVH 已禁用');
     }
     if (this.forceLod0) {
-      console.info(
-        '[InstancedMeshAdapter] Worker mode: impostor LOD disabled to guarantee LOD0 visibility.'
-      );
+      console.info('[InstancedMeshAdapter]   - Worker 模式: impostor LOD 已禁用');
     }
     if (this.disableFrustumCulling) {
-      console.info('[InstancedMeshAdapter] Mesh-level frustum culling disabled for stability.');
+      console.info('[InstancedMeshAdapter]   - 网格级视锥剔除已禁用');
     }
 
     const capacityByPreset = new Map();
-    // eslint-disable-next-line no-shadow
-    capacities.forEach(({ preset, lod, count }) => {
-      if (lod !== 0) {
-        return;
-      }
+    capacities.forEach(({ preset, lod: lodLevel, count }) => {
+      if (lodLevel !== 0) return;
       const current = capacityByPreset.get(preset) ?? 0;
       capacityByPreset.set(preset, Math.max(current, count));
     });
 
+    let processedPresets = 0;
     for (const preset of presets) {
+      const presetStart = performance.now();
       const handle = templateHandles.get(preset);
       if (!handle) {
-        console.warn(`[InstancedMeshAdapter] Missing template handle for preset ${preset}`);
+        console.warn(`[InstancedMeshAdapter] ⚠️ 预设 ${preset} 缺少模板句柄`);
         continue;
       }
 
       const capacity = capacityByPreset.get(preset) ?? 1;
+      console.log(`[InstancedMeshAdapter]   - 处理预设 "${preset}" (容量: ${capacity})`);
 
+      const meshStart = performance.now();
       const baseEntry = await this.createBaseMesh(handle, capacity);
       if (!baseEntry) {
+        console.warn(`[InstancedMeshAdapter] ⚠️ 预设 ${preset} 创建基础网格失败`);
         continue;
       }
+      console.log(`[InstancedMeshAdapter]     • 创建基础网格: ${(performance.now() - meshStart).toFixed(2)}ms`);
 
       const { lod0 } = baseEntry;
       lod0.name = `VegetationInstanced_${preset}_LOD0`;
@@ -125,11 +128,13 @@ export default class InstancedMeshAdapter {
       this.group.add(lod0);
 
       if (!this.forceLod0) {
+        const impostorStart = performance.now();
         const impostorAdded = await this.addImpostorLod(lod0, handle);
         if (impostorAdded) {
           const levels = lod0.LODinfo?.render?.levels;
           baseEntry.impostor =
             levels && levels.length > 0 ? levels[levels.length - 1]?.object ?? null : null;
+          console.log(`[InstancedMeshAdapter]     • 添加 Impostor LOD: ${(performance.now() - impostorStart).toFixed(2)}ms`);
         } else {
           baseEntry.impostor = null;
         }
@@ -138,7 +143,19 @@ export default class InstancedMeshAdapter {
       }
 
       this.presets.set(preset, baseEntry);
+      processedPresets++;
+      
+      const presetTime = performance.now() - presetStart;
+      console.log(`[InstancedMeshAdapter]     ✓ 预设 "${preset}" 完成 (${presetTime.toFixed(2)}ms)`);
+      
+      if (presets.length > 1) {
+        const progress = ((processedPresets / presets.length) * 100).toFixed(0);
+        console.log(`[InstancedMeshAdapter]   进度: ${progress}% (${processedPresets}/${presets.length})`);
+      }
     }
+
+    const totalTime = performance.now() - initStart;
+    console.log(`[InstancedMeshAdapter] ✓ 实例化适配器初始化完成 - 总耗时: ${totalTime.toFixed(2)}ms`);
   }
 
   dispose(scene = this.scene) {
@@ -416,18 +433,21 @@ export default class InstancedMeshAdapter {
       return false;
     }
 
+    const loadStart = performance.now();
     let resource;
     try {
       resource = await this.resourceManager.loadTemplate(handle, 2);
+      console.log(`[InstancedMeshAdapter]       - 加载 impostor 资源: ${(performance.now() - loadStart).toFixed(2)}ms`);
     } catch (error) {
       console.warn(
-        `[InstancedMeshAdapter] Failed to load impostor resources for preset ${handle.preset}`,
+        `[InstancedMeshAdapter] ⚠️ 加载 impostor 资源失败 (预设: ${handle.preset})`,
         error
       );
       return false;
     }
 
     if (resource.impostorMaterial) {
+      const geomStart = performance.now();
       const impostorGeometry = InstancedMeshAdapter.createImpostorGeometry();
       const radius = handle.boundingSphere?.radius ?? 1;
       impostorGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius);
@@ -443,6 +463,7 @@ export default class InstancedMeshAdapter {
       );
       impostorMesh.name = `${base.name}_Impostor`;
       this.enableBvh(impostorMesh, true);
+      console.log(`[InstancedMeshAdapter]       - 创建 impostor 几何: ${(performance.now() - geomStart).toFixed(2)}ms`);
       return true;
     }
 
@@ -452,6 +473,7 @@ export default class InstancedMeshAdapter {
       const lodMesh = base.addLOD(geometry, material, this.impostorDistance, this.lodHysteresis);
       lodMesh.name = `${base.name}_Billboard`;
       this.enableBvh(lodMesh, false);
+      console.log(`[InstancedMeshAdapter]       - 使用 Billboard LOD`);
       return true;
     }
 

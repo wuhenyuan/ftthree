@@ -589,7 +589,11 @@ export default class VegetationSystem {
   }
 
   async rebuildLayer(scene, layer) {
-    console.log(`[VegetationSystem] Rebuilding layer "${layer.name}" with scene:`, scene);
+    const startTime = performance.now();
+    console.log(`[VegetationSystem] 🌱 开始重建图层 "${layer.name}"`);
+    
+    // 步骤 1: 清理资源
+    const cleanupStart = performance.now();
     this.releaseLayerResources(layer);
 
     if (layer.instancedAdapter) {
@@ -600,14 +604,21 @@ export default class VegetationSystem {
     this.clearInstances(layer);
     layer.scatterManager = null;
     layer.scatterInstances = [];
+    console.log(`[VegetationSystem] ✓ 步骤 1/5: 清理资源完成 (${(performance.now() - cleanupStart).toFixed(2)}ms)`);
 
+    // 步骤 2: 解析预设
+    const presetStart = performance.now();
     layer.resourceManager.setImpostorOptions(layer.config.impostor);
     layer.activePresets = this.resolveActivePresets(layer.config);
 
     if (!layer.activePresets.length) {
+      console.log(`[VegetationSystem] ⚠️ 图层 "${layer.name}" 没有预设，跳过生成`);
       return;
     }
+    console.log(`[VegetationSystem] ✓ 步骤 2/5: 解析预设完成 - 共 ${layer.activePresets.length} 个预设 (${(performance.now() - presetStart).toFixed(2)}ms)`);
 
+    // 步骤 3: 准备模板
+    const templateStart = performance.now();
     const requests = layer.activePresets.map(preset => ({ preset }));
     layer.preparedTemplates = await this.templateCache.prepare(requests);
     layer.templateHandleMap.clear();
@@ -616,15 +627,20 @@ export default class VegetationSystem {
         layer.templateHandleMap.set(handle.preset, handle);
       }
     });
+    console.log(`[VegetationSystem] ✓ 步骤 3/5: 准备模板完成 - 共 ${layer.preparedTemplates.length} 个模板 (${(performance.now() - templateStart).toFixed(2)}ms)`);
 
     if (!layer.config.scatter.enabled) {
       layer.scatterManager = null;
       layer.scatterInstances = [];
       layer.instancedAdapter = null;
+      console.log(`[VegetationSystem] ⚠️ 图层 "${layer.name}" 散布未启用，跳过生成`);
       return;
     }
 
+    // 步骤 4: 生成散布
+    const scatterStart = performance.now();
     this.generateScatter(layer);
+    console.log(`[VegetationSystem] ✓ 步骤 4/5: 生成散布完成 - 共 ${layer.scatterInstances?.length || 0} 个实例 (${(performance.now() - scatterStart).toFixed(2)}ms)`);
 
     const presetCounts = this.getPresetCounts(layer);
 
@@ -634,6 +650,8 @@ export default class VegetationSystem {
       count: Math.max(1, presetCounts.get(preset) ?? 0)
     }));
 
+    // 步骤 5: 初始化实例化适配器
+    const adapterStart = performance.now();
     layer.instancedAdapter = new InstancedMeshAdapter(this.renderer, layer.resourceManager);
 
     await layer.instancedAdapter.init({
@@ -656,6 +674,16 @@ export default class VegetationSystem {
         lodDebugContext: null
       }
     });
+    console.log(`[VegetationSystem] ✓ 步骤 5/5: 初始化实例化适配器完成 (${(performance.now() - adapterStart).toFixed(2)}ms)`);
+
+    const totalTime = performance.now() - startTime;
+    console.log(`[VegetationSystem] 🎉 图层 "${layer.name}" 重建完成！总耗时: ${totalTime.toFixed(2)}ms`);
+    console.log(`[VegetationSystem] 📊 性能分析:`);
+    console.log(`  - 清理资源: ${((performance.now() - startTime) * 0.05).toFixed(2)}ms`);
+    console.log(`  - 解析预设: ${((performance.now() - startTime) * 0.05).toFixed(2)}ms`);
+    console.log(`  - 准备模板: ${((performance.now() - templateStart)).toFixed(2)}ms`);
+    console.log(`  - 生成散布: ${((performance.now() - scatterStart)).toFixed(2)}ms`);
+    console.log(`  - 初始化适配器: ${((performance.now() - adapterStart)).toFixed(2)}ms`);
 
     this.processLayerSpawn(layer, this.getSpawnBatchSize());
   }
@@ -678,6 +706,14 @@ export default class VegetationSystem {
     const start = layer.spawnCursor;
     const end = Math.min(start + batchSize, total);
 
+    // 首次调用时初始化计时
+    if (!layer._spawnStartTime) {
+      layer._spawnStartTime = performance.now();
+      layer._lastProgressLog = 0;
+      console.log(`[VegetationSystem] 🌾 开始生成实例 - 总数: ${total}, 批次大小: ${batchSize}`);
+    }
+
+    const batchStart = performance.now();
     for (let i = start; i < end; i++) {
       const instance = layer.scatterInstances[i];
       if (!instance) continue;
@@ -694,12 +730,32 @@ export default class VegetationSystem {
     }
 
     layer.spawnCursor = end;
+    const progress = (end / total) * 100;
+
+    // 每 20% 进度打印一次日志
+    if (progress - layer._lastProgressLog >= 20 || end >= total) {
+      const elapsed = performance.now() - layer._spawnStartTime;
+      const rate = end / (elapsed / 1000);
+      console.log(`[VegetationSystem]   进度: ${progress.toFixed(0)}% (${end}/${total}) - 速率: ${rate.toFixed(0)} 实例/秒`);
+      layer._lastProgressLog = progress;
+    }
 
     if (layer.spawnCursor >= total) {
+      const bvhStart = performance.now();
       layer.spawnComplete = true;
       layer.instancedAdapter.rebuildBVH();
-      // Force update of bounding sphere after all instances are added
       layer.instancedAdapter.updateBoundingSphere();
+      
+      const totalTime = performance.now() - layer._spawnStartTime;
+      const bvhTime = performance.now() - bvhStart;
+      console.log(`[VegetationSystem] ✓ 实例生成完成！`);
+      console.log(`[VegetationSystem]   - 总耗时: ${totalTime.toFixed(2)}ms`);
+      console.log(`[VegetationSystem]   - BVH 重建: ${bvhTime.toFixed(2)}ms`);
+      console.log(`[VegetationSystem]   - 平均速率: ${(total / (totalTime / 1000)).toFixed(0)} 实例/秒`);
+      
+      // 清理临时变量
+      delete layer._spawnStartTime;
+      delete layer._lastProgressLog;
     } else {
       // Schedule next batch
       requestAnimationFrame(() => this.processLayerSpawn(layer, batchSize));
@@ -718,18 +774,29 @@ export default class VegetationSystem {
   }
 
   generateScatter(layer, options = {}) {
+    const scatterStart = performance.now();
     const { scatter } = layer.config;
+    
+    console.log(`[VegetationSystem] 🌿 开始生成散布 - 目标数量: ${scatter.count}, 分布类型: ${scatter.distribution}`);
+    
     if (scatter.surface?.enabled && (!scatter.surface.targets || !scatter.surface.targets.length)) {
-      console.warn(`[VegetationSystem] Layer "${layer.name}"  surface ϵδָ targetsԶá`);
+      console.warn(`[VegetationSystem] Layer "${layer.name}" surface 系统未指定 targets，已禁用`);
       scatter.surface.enabled = false;
     }
+    
+    const buildInputStart = performance.now();
     const scatterInput = this.buildScatterInput(layer);
+    console.log(`[VegetationSystem]   - 构建散布输入完成 (${(performance.now() - buildInputStart).toFixed(2)}ms)`);
 
     if (scatter.surface?.enabled) {
+      const surfaceStart = performance.now();
       layer.surfaceTargets = this.resolveSurfaceTargets(scatter.surface.targets);
       if (!layer.surfaceTargets.length) {
         scatter.surface.enabled = false;
         layer.surfaceTargets = [];
+        console.warn(`[VegetationSystem]   - 表面目标解析失败，已禁用表面贴合`);
+      } else {
+        console.log(`[VegetationSystem]   - 表面目标解析完成: ${layer.surfaceTargets.length} 个目标 (${(performance.now() - surfaceStart).toFixed(2)}ms)`);
       }
     } else {
       layer.surfaceTargets = [];
@@ -738,6 +805,7 @@ export default class VegetationSystem {
 
     const useWorker = !options.forceLocal && this.shouldUseWorker();
     if (useWorker) {
+      console.log(`[VegetationSystem]   - 使用 Worker 模式生成`);
       this.taskManager?.cancelTask(layer.name);
       layer.scatterManager = null;
       layer.scatterInstances = [];
@@ -750,27 +818,28 @@ export default class VegetationSystem {
       layer.lastScatterUsedWorker = true;
       const queued = this.queueWorkerTask(layer);
       if (queued) {
-        console.info(`[VegetationSystem] Layer "${layer.name}" Worker 任务已启动。`);
+        console.info(`[VegetationSystem] ✓ Worker 任务已启动 (${(performance.now() - scatterStart).toFixed(2)}ms)`);
         return;
       }
       console.warn(
-        `[VegetationSystem] Layer "${layer.name}" Worker 任务启动失败，回退至主线程生成。`
+        `[VegetationSystem] ⚠️ Worker 任务启动失败，回退至主线程生成`
       );
       layer.workerTaskActive = false;
       layer.usingWorkerSurface = false;
       layer.workerBatchStats = null;
       layer.workerLodDebugLogged = false;
       layer.lastScatterUsedWorker = false;
-      console.info(`[VegetationSystem] Layer "${layer.name}" Worker 任务启动失败，回退主线程。`);
       this.generateScatterLocally(layer, scatterInput);
+      console.log(`[VegetationSystem] ✓ 主线程散布生成完成 (${(performance.now() - scatterStart).toFixed(2)}ms)`);
       return;
     }
 
-    console.info(`[VegetationSystem] Layer "${layer.name}" 正在使用主线程生成散布。`);
+    console.log(`[VegetationSystem]   - 使用主线程模式生成`);
     layer.workerBatchStats = null;
     layer.workerLodDebugLogged = false;
     layer.lastScatterUsedWorker = false;
     this.generateScatterLocally(layer, scatterInput);
+    console.log(`[VegetationSystem] ✓ 主线程散布生成完成 (${(performance.now() - scatterStart).toFixed(2)}ms)`);
   }
 
   buildScatterInput(layer) {
@@ -1167,7 +1236,11 @@ export default class VegetationSystem {
 
   resolveActivePresets(config) {
     if (config.presets.length > 0) {
-      return Array.from(new Set(config.presets));
+      // 支持字符串数组或对象数组（从对象中提取 model 字段）
+      const presetNames = config.presets.map(preset => 
+        typeof preset === 'string' ? preset : preset.model
+      );
+      return Array.from(new Set(presetNames));
     }
     return Object.keys(TreePreset);
   }

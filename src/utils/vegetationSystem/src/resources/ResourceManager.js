@@ -319,6 +319,7 @@ export class ResourceManager {
         baseMaterialType = this.impostorOptions.baseMaterial;
       }
 
+      const impostorStart = performance.now();
       const { material, atlas } = createOctahedralImpostorMaterial({
         renderer: this.renderer,
         target: group,
@@ -331,6 +332,8 @@ export class ResourceManager {
         translation: center,
         cameraFactor: this.impostorOptions.cameraFactor
       });
+      const renderCount = this.impostorOptions.spritesPerSide * this.impostorOptions.spritesPerSide;
+      console.log(`[ResourceManager]       - 渲染 impostor 图集: ${(performance.now() - impostorStart).toFixed(2)}ms (${renderCount} 次渲染, ${this.impostorOptions.textureSize}x${this.impostorOptions.textureSize})`);
 
       const finalSourceMaterial = baseResource.branchMaterial || baseResource.leafMaterial;
       if (finalSourceMaterial) {

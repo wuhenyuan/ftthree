@@ -240,32 +240,56 @@ export default class TemplateCache {
    * @returns 所有成功准备的模板句柄数组
    */
   async prepare(requests) {
+    const prepareStart = performance.now();
     const results = [];
+    const totalVariants = requests.reduce((sum, req) => sum + (req.variants ?? 1), 0);
+    let processedVariants = 0;
+    let cachedCount = 0;
+    let generatedCount = 0;
+
+    console.log(`[TemplateCache] 🔧 开始准备模板 - 共 ${requests.length} 个预设, ${totalVariants} 个变体`);
 
     for (const request of requests) {
-      // 默认每个预设只生成 1 个变体
       const variants = request.variants ?? 1;
+      const presetStart = performance.now();
       
       for (let variantIndex = 0; variantIndex < variants; variantIndex++) {
         const key = TemplateCache.handleKey(request.preset, variantIndex);
         let handle = this.handles.get(key);
 
-        // 如果缓存中没有，生成新模板
         if (!handle) {
-          // 使用指定种子或随机生成
+          const genStart = performance.now();
           const seed = request.seeds?.[variantIndex] ?? Math.floor(Math.random() * 1000000);
           handle = await this.generateTemplate({
             preset: request.preset,
             variant: variantIndex,
             seed,
           });
+          generatedCount++;
+          console.log(`[TemplateCache]   - 生成模板: ${request.preset} (变体 ${variantIndex}) - ${(performance.now() - genStart).toFixed(2)}ms`);
+        } else {
+          cachedCount++;
         }
 
         if (handle) {
           results.push(handle);
         }
+        
+        processedVariants++;
+        if (totalVariants > 1 && processedVariants % Math.max(1, Math.floor(totalVariants / 5)) === 0) {
+          const progress = ((processedVariants / totalVariants) * 100).toFixed(0);
+          console.log(`[TemplateCache]   进度: ${progress}% (${processedVariants}/${totalVariants})`);
+        }
+      }
+      
+      if (variants > 0) {
+        console.log(`[TemplateCache]   - 预设 "${request.preset}" 完成 (${variants} 个变体, ${(performance.now() - presetStart).toFixed(2)}ms)`);
       }
     }
+
+    const totalTime = performance.now() - prepareStart;
+    console.log(`[TemplateCache] ✓ 模板准备完成 - 总耗时: ${totalTime.toFixed(2)}ms`);
+    console.log(`[TemplateCache]   - 缓存命中: ${cachedCount}, 新生成: ${generatedCount}`);
 
     return results;
   }

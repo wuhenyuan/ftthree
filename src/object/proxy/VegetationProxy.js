@@ -108,24 +108,29 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   initializeSystem(config) {
+    const initStart = performance.now();
+    console.log(`[VegetationProxy] 🚀 开始初始化植被系统 - 图层: "${this.layerId}"`);
+    
     this.disposeSystem();
     if (this.node?.markPending) {
       this.node.markPending();
     }
 
     // 验证配置
+    const validationStart = performance.now();
     try {
       ConfigValidator.validateLayerConfig(config, this.layerId);
+      console.log(`[VegetationProxy]   ✓ 配置验证通过 (${(performance.now() - validationStart).toFixed(2)}ms)`);
 
       // 显示优化建议(如果有)
       const suggestions = ConfigValidator.getSuggestions(config);
       if (suggestions.length > 0) {
-        console.info(`[VegetationProxy] Optimization suggestions for layer "${this.layerId}":`);
-        suggestions.forEach(s => console.info(`  💡 ${s}`));
+        console.info(`[VegetationProxy]   💡 优化建议:`);
+        suggestions.forEach(s => console.info(`      ${s}`));
       }
     } catch (error) {
       console.error(
-        `[VegetationProxy] Configuration validation failed for layer "${this.layerId}":`,
+        `[VegetationProxy] ⚠️ 配置验证失败 (图层: "${this.layerId}"):`,
         error.message
       );
       // 继续执行但记录错误,允许系统尝试初始化
@@ -134,6 +139,7 @@ class VegetationLayerProxy extends LayerProxy {
     const { layerId } = this;
     const manager = VegetationSystemManager.getInstance(this.app);
 
+    const systemStart = performance.now();
     const entry = manager.getOrCreateSystem({
       app: this.app,
       scene: this.node,
@@ -145,16 +151,23 @@ class VegetationLayerProxy extends LayerProxy {
       }
     });
     this.system = entry.system;
+    console.log(`[VegetationProxy]   ✓ 获取/创建系统实例 (${(performance.now() - systemStart).toFixed(2)}ms)`);
 
     const layerCfg = { ...config };
+    const registerStart = performance.now();
+    console.log(`[VegetationProxy]   开始注册图层...`);
+    
     this._initPromise = manager
       .registerLayer(layerId, layerCfg)
       .then(() => {
+        console.log(`[VegetationProxy]   ✓ 图层注册完成 (${(performance.now() - registerStart).toFixed(2)}ms)`);
+        const totalTime = performance.now() - initStart;
+        console.log(`[VegetationProxy] 🎉 植被系统初始化完成！总耗时: ${totalTime.toFixed(2)}ms`);
         this._handleReady();
       })
       .catch(error => {
         console.error(
-          '[VegetationProxy] Failed to initialize vegetation system via manager',
+          '[VegetationProxy] ❌ 植被系统初始化失败',
           error
         );
       });
