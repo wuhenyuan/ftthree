@@ -343,6 +343,12 @@ class ObjectType {
           this.add(child.clone());
         }
       }
+
+      this.flipY = source.flipY;
+      texture.wrapS = source.wrapS;
+      texture.wrapT = source.wrapT;
+      texture.minFilter = source.minFilter;
+      texture.magFilter = source.magFilter;
     } else if (source.type.includes(`Material`)) {
       this.normalScale = [...source.normalScale];
     } else if (source.type === 'Mesh') {
