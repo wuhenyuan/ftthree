@@ -550,14 +550,63 @@ export default class VegetationSystem {
 
   /**
    * 替换整套 layers 配置（供管理器/编辑器动态增删 layer 使用）。
+   * 优化：只重建新增或配置变更的图层，已存在且配置未变的图层不重建。
    * @param {object} layersConfig
    */
   async replaceLayers(layersConfig) {
+    const oldLayers = new Map(this.layerStates);
+    const oldConfigs = new Map();
+    
+    // 保存旧配置的快照用于比较
+    oldLayers.forEach((layer, name) => {
+      oldConfigs.set(name, JSON.stringify(layer.config));
+    });
+
     this.config.layers = layersConfig ?? {};
     this.initializeLayers();
+    
     if (this.initialized) {
-      await this.rebuild();
+      // 增量重建：只重建新增或配置变更的图层
+      await this.rebuildChangedLayers(oldConfigs);
     }
+  }
+
+  /**
+   * 增量重建：只重建新增或配置变更的图层
+   * @param {Map<string, string>} oldConfigs - 旧配置的 JSON 字符串 Map
+   */
+  async rebuildChangedLayers(oldConfigs) {
+    const scene = this.getScene();
+    if (!scene) {
+      console.warn('[VegetationSystem] Scene is not available, skip rebuild');
+      return;
+    }
+
+    for (const name of this.layerOrder) {
+      const layer = this.layerStates.get(name);
+      if (!layer) {
+        continue;
+      }
+
+      const oldConfigStr = oldConfigs.get(name);
+      const newConfigStr = JSON.stringify(layer.config);
+
+      // 只有新增图层或配置变更的图层才需要重建
+      if (!oldConfigStr) {
+        // 新增图层
+        console.log(`[VegetationSystem] 📦 新增图层 "${name}"，开始初始化...`);
+        await this.rebuildLayer(scene, layer);
+      } else if (oldConfigStr !== newConfigStr) {
+        // 配置变更的图层
+        console.log(`[VegetationSystem] 🔄 图层 "${name}" 配置变更，开始重建...`);
+        await this.rebuildLayer(scene, layer);
+      } else {
+        // 配置未变，跳过重建
+        console.log(`[VegetationSystem] ⏭️ 图层 "${name}" 配置未变，跳过重建`);
+      }
+    }
+
+    this.updateStatsFromBuffers();
   }
 
   getStats() {
@@ -1262,12 +1311,22 @@ export default class VegetationSystem {
       this.layerOrder.push(name);
       let layer = this.layerStates.get(name);
       if (!layer) {
+        // 新图层：创建新的 layer state
         layer = this.createLayerState(name, config);
         this.layerStates.set(name, layer);
       } else {
-        layer.config = config;
-        layer.resourceManager.setImpostorOptions(config.impostor);
-        layer.activePresets = this.resolveActivePresets(config);
+        // 已存在的图层：只更新配置引用，不清除 impostor 缓存
+        // 注意：不调用 setImpostorOptions，因为它会清除 impostor 缓存
+        // 如果 impostor 配置真的变了，会在 rebuildChangedLayers 中处理
+        const oldConfigStr = JSON.stringify(layer.config);
+        const newConfigStr = JSON.stringify(config);
+        
+        if (oldConfigStr !== newConfigStr) {
+          // 配置变更：更新配置，但不清除 impostor 缓存（留给 rebuildLayer 处理）
+          layer.config = config;
+          layer.activePresets = this.resolveActivePresets(config);
+        }
+        // 配置未变：什么都不做，保持原状
       }
     });
   }

@@ -8,6 +8,53 @@ import VegetationInstanceProxy from './VegetationInstanceProxy';
  * 植被图层代理 - 继承 LayerProxy 以支持对单棵树的独立控制
  * 一个 Proxy 对应一个 layer，支持扁平配置结构。
  * Manager 只维护一个 VegetationSystem，按 layerId 动态增删层。
+ * 
+ * ==================== 属性修改指南 ====================
+ * 
+ * 【可以动态修改的属性】（调用 updateLayerConfig，不触发 rebuild）
+ * - vegetationType: 元数据，不影响渲染
+ * - impostorDistance: LOD 切换距离
+ * - hysteresis: LOD 切换滞后值
+ * - visibility.*: 可见性相关配置
+ * 
+ * 【需要重新生成的属性】（调用 rebuildLayer，触发完整重建）
+ * 
+ * 1. 预设模型相关（影响模型加载和 impostor 生成）
+ *    - presets: 植被模型列表
+ * 
+ * 2. 散布配置相关（影响实例位置、数量、旋转、缩放）
+ *    - scatterEnabled: 是否启用散布
+ *    - count: 实例数量
+ *    - radius: 散布半径
+ *    - minRadius: 最小散布半径
+ *    - seed: 随机种子
+ *    - scaleMin/scaleMax: 缩放范围
+ *    - rotation: 旋转模式
+ *    - distribution: 分布模式（disk/polygon/curve）
+ *    - polygon: 多边形区域
+ *    - curve: 曲线路径
+ * 
+ * 3. 表面贴合相关（影响实例的 Y 坐标和法线对齐）
+ *    - surfaceEnabled: 是否启用表面贴合
+ *    - surfaceDirection: 射线方向
+ *    - surfaceOffset: 表面偏移
+ *    - surfaceMaxDistance: 最大检测距离
+ *    - surfaceTargets: 检测目标对象
+ *    - surfaceAlignToNormal: 是否对齐法线
+ * 
+ * 4. Impostor 配置相关（影响 impostor 纹理生成）
+ *    - spritesPerSide: 每边精灵数量
+ *    - textureSize: 纹理尺寸
+ *    - alphaClamp: Alpha 裁剪值
+ *    - useHemiOctahedron: 是否使用半八面体
+ *    - cameraFactor: 相机因子
+ * 
+ * ==================== 性能优化建议 ====================
+ * 
+ * 1. 批量修改配置时，使用 updateConfig() 方法一次性提交
+ * 2. 实例代理采用懒加载模式，避免一次性创建大量代理对象
+ * 3. 避免频繁修改需要 rebuild 的属性
+ * 4. 使用 getInstanceByIndex() 而不是 getAllInstances() 来访问单个实例
  */
 class VegetationLayerProxy extends LayerProxy {
   static type = 'Vegetation';
@@ -111,7 +158,10 @@ class VegetationLayerProxy extends LayerProxy {
     const initStart = performance.now();
     console.log(`[VegetationProxy] 🚀 开始初始化植被系统 - 图层: "${this.layerId}"`);
     
-    this.disposeSystem();
+    // 只清理当前图层，不调用 disposeSystem（避免影响其他图层）
+    this._removeSceneLoading();
+    this._clearInstanceProxies();
+    
     if (this.node?.markPending) {
       this.node.markPending();
     }
@@ -297,9 +347,11 @@ class VegetationLayerProxy extends LayerProxy {
 
   disposeSystem() {
     this._removeSceneLoading();
-    const manager = VegetationSystemManager.getInstance(this.app);
-    manager.unregisterLayer(this.layerId);
-    manager.releaseSystem();
+    if (this.layerId) {
+      const manager = VegetationSystemManager.getInstance(this.app);
+      manager.unregisterLayer(this.layerId);
+      manager.releaseSystem();
+    }
     this.system = null;
     if (this.node?.markPending) {
       this.node.markPending();
@@ -353,6 +405,7 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - 基础属性 ====================
+  // 这些属性只是元数据，不影响渲染，可以随时修改
 
   get vegetationType() {
     return this._vegetationType;
@@ -363,6 +416,7 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - 预设模型（需要重新生成）====================
+  // 修改这些属性需要 rebuild，因为需要重新加载模型、生成 impostor 等
 
   get presets() {
     return this.layerConfig.presets || [];
@@ -375,6 +429,8 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - 散布配置（需要重新生成）====================
+  // 修改这些属性需要 rebuild，因为需要重新计算实例位置、数量等
+  // 影响：实例数量、位置、旋转、缩放的重新生成
 
   get scatterEnabled() {
     return this.layerConfig.scatter?.enabled ?? true;
@@ -384,7 +440,7 @@ class VegetationLayerProxy extends LayerProxy {
     this._ensureScatter();
     this.layerConfig.scatter.enabled = Boolean(value);
     this.rebuildLayer();
-  }
+  } 
 
   get count() {
     return this.layerConfig.scatter?.count ?? 5000;
@@ -489,6 +545,8 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - 表面贴合（需要重新生成）====================
+  // 修改这些属性需要 rebuild，因为需要重新进行射线检测和位置调整
+  // 影响：实例的 Y 坐标、法线对齐等
 
   get surfaceEnabled() {
     return this.layerConfig.scatter?.surface?.enabled ?? false;
@@ -557,6 +615,8 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - LOD 配置（可以实时修改）====================
+  // 这些属性可以动态修改，不需要 rebuild
+  // 只影响运行时的 LOD 切换逻辑，不影响几何体或纹理
 
   get impostorDistance() {
     return this.layerConfig.lod?.impostorDistance ?? 0;
@@ -579,6 +639,8 @@ class VegetationLayerProxy extends LayerProxy {
   }
 
   // ==================== Getter/Setter - Impostor 配置（需要重新生成）====================
+  // 修改这些属性需要 rebuild，因为需要重新生成 impostor 纹理
+  // 影响：impostor 纹理的分辨率、质量、渲染方式等
 
   get spritesPerSide() {
     return this.layerConfig.impostor?.spritesPerSide ?? 24;
@@ -975,6 +1037,37 @@ class VegetationLayerProxy extends LayerProxy {
   _ensureScatter() {
     if (!this.layerConfig) this.layerConfig = {};
     if (!this.layerConfig.scatter) this.layerConfig.scatter = {};
+  }
+
+  /**
+   * 检查配置变更是否需要 rebuild
+   * @param {object} changes - 配置变更对象
+   * @returns {boolean} - true 表示需要 rebuild，false 表示可以动态更新
+   */
+  static requiresRebuild(changes) {
+    // 可以动态修改的属性（不需要 rebuild）
+    const dynamicProps = new Set([
+      'impostorDistance',
+      'hysteresis',
+      'visibility'
+    ]);
+
+    // 检查是否有需要 rebuild 的属性
+    for (const key of Object.keys(changes)) {
+      if (!dynamicProps.has(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * 智能更新配置（自动判断是否需要 rebuild）
+   * @param {object} changes - 配置变更对象
+   */
+  async smartUpdate(changes) {
+    const needsRebuild = VegetationLayerProxy.requiresRebuild(changes);
+    await this.updateConfig(changes, needsRebuild);
   }
 }
 
