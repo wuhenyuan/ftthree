@@ -731,9 +731,9 @@ export default class ObjectManager {
             if (!url || url === 'default' || url === '') return null;
 
             // const fullUrl = this.app.publicPath + url;
-            // const isAbsoluteUrl = /^https?:\/\//i.test(url) || /^data:image\//i.test(url);
-            // const fullUrl = isAbsoluteUrl ? url : this.app.publicPath + url;
-            const fullUrl = url;
+            const isAbsoluteUrl = /^https?:\/\//i.test(url) || /^data:image\//i.test(url);
+            const fullUrl = isAbsoluteUrl ? url : this.app.publicPath + url;
+            // const fullUrl = url;
 
             // eslint-disable-next-line no-shadow
             return new Promise(resolve => {
