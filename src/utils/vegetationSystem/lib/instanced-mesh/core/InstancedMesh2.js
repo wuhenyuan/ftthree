@@ -4,7 +4,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable import/prefer-default-export */
 /* eslint-disable jsdoc/require-returns-type */
-import { AttachedBindMode, Box3, Color, ColorManagement, DetachedBindMode, InstancedBufferAttribute, Matrix4, Mesh, Sphere, Vector3, } from 'three';
+import { AttachedBindMode, Box3, Color, ColorManagement, DetachedBindMode, InstancedBufferAttribute, Matrix4, Mesh, Sphere, Vector3, MeshDepthMaterial, RGBADepthPacking, MeshDistanceMaterial } from 'three';
 import { InstancedEntity } from './InstancedEntity';
 import { InstancedMeshBVH } from './InstancedMeshBVH';
 import { GLInstancedBufferAttribute } from './utils/GLInstancedBufferAttribute';
@@ -278,6 +278,128 @@ export class InstancedMesh2 extends Mesh {
 
     this.initIndexAttribute();
     this.initMatricesTexture();
+    
+    // 自动创建 customDepthMaterial 以支持阴影渲染
+    // Three.js 0.158 不支持 onBeforeShadow，需要通过 customDepthMaterial 来实现
+    this.initCustomDepthMaterial();
+  }
+
+  /**
+   * 初始化自定义深度材质，用于阴影渲染
+   * Three.js 0.158 不支持 onBeforeShadow 回调，需要通过 customDepthMaterial 来实现 instancing 阴影
+   */
+  initCustomDepthMaterial() {
+    // 延迟创建，等到有 renderer 时再创建
+    // 这样可以避免在没有实例时渲染出黑色面片
+    this._customDepthMaterialInitialized = false;
+  }
+
+  /**
+   * 确保 customDepthMaterial 已初始化
+   * 在首次阴影渲染时调用
+   */
+  ensureCustomDepthMaterial() {
+    if (this._customDepthMaterialInitialized) return;
+    this._customDepthMaterialInitialized = true;
+
+    // Impostor（面片）不投射阴影，所以不需要创建深度材质
+    // 只为普通网格创建深度材质
+    this.createStandardDepthMaterial();
+  }
+
+  /**
+   * 为普通网格创建标准深度材质
+   */
+  createStandardDepthMaterial() {
+    const self = this;
+    
+    // 创建自定义深度材质
+    const customDepthMaterial = new MeshDepthMaterial({
+      depthPacking: RGBADepthPacking
+    });
+    
+    // 在 onBeforeCompile 中注入 instancing 代码
+    customDepthMaterial.onBeforeCompile = (shader) => {
+      // 禁用 Three.js 原生 instancing
+      shader.instancing = false;
+      
+      // 添加 instancing 相关的 defines 和 uniforms
+      shader.defines = shader.defines || {};
+      shader.defines.USE_EZ_INSTANCING_INDIRECT = '';
+      
+      shader.uniforms.matricesTexture = { value: self.matricesTexture };
+      
+      // 注入 instancing 顶点着色器代码
+      const parsInclude = '#include <instanced_pars_vertex>';
+      if (!shader.vertexShader.includes(parsInclude)) {
+        if (shader.vertexShader.includes('#include <common>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${parsInclude}`);
+        } else {
+          shader.vertexShader = `${parsInclude}\n${shader.vertexShader}`;
+        }
+      }
+      
+      // 注入 instancing 顶点变换代码 - normals
+      const normalsInclude = '#define EZ_INSTANCED_VERTEX_STAGE_NORMALS\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_NORMALS';
+      if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_NORMALS')) {
+        if (shader.vertexShader.includes('#include <defaultnormal_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <defaultnormal_vertex>', `${normalsInclude}\n#include <defaultnormal_vertex>`);
+        } else if (shader.vertexShader.includes('#include <skinnormal_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>\n${normalsInclude}`);
+        } else if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${normalsInclude}`);
+        }
+      }
+      
+      // 注入 instancing 顶点变换代码 - position
+      const positionInclude = '#define EZ_INSTANCED_VERTEX_STAGE_POSITION\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_POSITION';
+      if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_POSITION')) {
+        if (shader.vertexShader.includes('#include <project_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `${positionInclude}\n#include <project_vertex>`);
+        } else if (shader.vertexShader.includes('#include <displacementmap_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>\n${positionInclude}`);
+        }
+      }
+    };
+    
+    this.customDepthMaterial = customDepthMaterial;
+    
+    // 同样创建 customDistanceMaterial 用于点光源阴影
+    const customDistanceMaterial = new MeshDistanceMaterial();
+    
+    customDistanceMaterial.onBeforeCompile = (shader) => {
+      shader.instancing = false;
+      shader.defines = shader.defines || {};
+      shader.defines.USE_EZ_INSTANCING_INDIRECT = '';
+      shader.uniforms.matricesTexture = { value: self.matricesTexture };
+      
+      const parsInclude = '#include <instanced_pars_vertex>';
+      if (!shader.vertexShader.includes(parsInclude)) {
+        if (shader.vertexShader.includes('#include <common>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${parsInclude}`);
+        } else {
+          shader.vertexShader = `${parsInclude}\n${shader.vertexShader}`;
+        }
+      }
+      
+      const normalsInclude = '#define EZ_INSTANCED_VERTEX_STAGE_NORMALS\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_NORMALS';
+      if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_NORMALS')) {
+        if (shader.vertexShader.includes('#include <defaultnormal_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <defaultnormal_vertex>', `${normalsInclude}\n#include <defaultnormal_vertex>`);
+        } else if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${normalsInclude}`);
+        }
+      }
+      
+      const positionInclude = '#define EZ_INSTANCED_VERTEX_STAGE_POSITION\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_POSITION';
+      if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_POSITION')) {
+        if (shader.vertexShader.includes('#include <project_vertex>')) {
+          shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `${positionInclude}\n#include <project_vertex>`);
+        }
+      }
+    };
+    
+    this.customDistanceMaterial = customDistanceMaterial;
   }
 
   onBeforeShadow(renderer, scene, camera, shadowCamera, geometry, depthMaterial, group) {
@@ -298,6 +420,39 @@ export class InstancedMesh2 extends Mesh {
   }
 
   onBeforeRender(renderer, scene, camera, geometry, material, group) {
+    // 延迟初始化 customDepthMaterial，只在有实例且需要投射阴影时创建
+    if (this.castShadow && this._instancesCount > 0 && !this._customDepthMaterialInitialized) {
+      this.ensureCustomDepthMaterial();
+    }
+
+    // 检测是否是阴影渲染 pass（Three.js 0.158 不支持 onBeforeShadow，需要在这里处理）
+    // 阴影渲染时材质类型是 MeshDepthMaterial 或 MeshDistanceMaterial
+    const isShadowPass = material && (
+      material.type === 'MeshDepthMaterial' || 
+      material.type === 'MeshDistanceMaterial' ||
+      material.isMeshDepthMaterial ||
+      material.isMeshDistanceMaterial
+    );
+
+    if (isShadowPass) {
+      // 阴影渲染 pass：调用 onBeforeShadow 逻辑
+      this.patchMaterial(renderer, material);
+
+      if (!this.instanceIndex || (group && !this.isFirstGroup(group.materialIndex))) return;
+
+      if (this.autoUpdate) {
+        // 阴影渲染使用阴影相机进行 frustum culling
+        this.performFrustumCulling(camera, camera);
+      }
+
+      this.matricesTexture.update(renderer);
+      this.colorsTexture?.update(renderer);
+      this.uniformsTexture?.update(renderer);
+      this.boneTexture?.update(renderer);
+      return;
+    }
+
+    // 正常渲染 pass
     this.patchMaterial(renderer, material);
 
     if (!this.instanceIndex) {

@@ -11,6 +11,78 @@ const stats = new Stats();
 document.body.appendChild(stats.dom);
 window.ftApp = app;
 
+// ===== InstancedMesh2 阴影测试 =====
+import * as THREE from 'three';
+import { InstancedMesh2 } from '../../src/utils/vegetationSystem/lib/instanced-mesh/index.js';
+
+const createShadowTest = () => {
+  console.log('[ShadowTest] 创建 InstancedMesh2 阴影测试...');
+  
+  // 创建测试球体
+  const sphereGeometry = new THREE.SphereGeometry(5, 16, 16);
+  const sphereMaterial = new THREE.MeshStandardMaterial({ 
+    color: 0xff0000,
+    roughness: 0.7,
+    metalness: 0.3
+  });
+
+  const testCount = 10;
+  const testSpheres = new InstancedMesh2(
+    sphereGeometry, 
+    sphereMaterial, 
+    { capacity: testCount, renderer: app.renderer }
+  );
+
+  // 直接设置阴影 - InstancedMesh2 现在会自动创建 customDepthMaterial
+  testSpheres.castShadow = true;
+  testSpheres.receiveShadow = true;
+
+  // 添加实例
+  testSpheres.addInstances(testCount, (instance, index) => {
+    const angle = (index / testCount) * Math.PI * 2;
+    const radius = 50;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const y = 5 + Math.random() * 5;
+    
+    instance.position.set(x, y, z);
+    instance.scale.setScalar(1 + Math.random() * 0.5);
+  });
+
+  // 计算 BVH
+  testSpheres.computeBVH();
+
+  app.scene.add(testSpheres);
+
+  // 添加一个普通 Mesh 对比
+  const referenceSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(5, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x00ff00 })
+  );
+  referenceSphere.position.set(0, 5, 0);
+  referenceSphere.castShadow = true;
+  referenceSphere.receiveShadow = true;
+  app.scene.add(referenceSphere);
+
+  console.log('[ShadowTest] ✅ 测试对象已创建');
+  console.log('[ShadowTest] 红色球体: InstancedMesh2 (应该有阴影)');
+  console.log('[ShadowTest] 绿色球体: 普通 Mesh (对比用)');
+  console.log('[ShadowTest] customDepthMaterial:', testSpheres.customDepthMaterial);
+  console.log('[ShadowTest] customDistanceMaterial:', testSpheres.customDistanceMaterial);
+
+  window.testSpheres = testSpheres;
+  window.referenceSphere = referenceSphere;
+};
+
+// 等待场景加载后创建测试
+setTimeout(() => {
+  if (app.scene) {
+    createShadowTest();
+  }
+}, 2000);
+
+
+
 app.animationManager.regist('stats', () => {
   stats.update();
   if (window.vegetationInteraction?.isActive) {

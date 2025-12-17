@@ -188,5 +188,25 @@ InstancedMesh2.prototype.patchLevel = function (obj) {
       return this._parentLOD.bindMatrix;
     }
   });
+
+  // 阴影设置：
+  // - Impostor（面片）不投射阴影，因为面片的阴影是一条线，效果不好
+  // - 普通 LOD 继承父级的阴影设置
+  const material = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+  const isImpostor = material && material.isOctahedralImpostorMaterial;
+  
+  if (isImpostor) {
+    // Impostor 不投射阴影，但可以接收阴影
+    obj.castShadow = false;
+    obj.receiveShadow = this.receiveShadow;
+  } else {
+    // 普通 LOD 继承父级的阴影设置
+    if (this.castShadow) {
+      obj.castShadow = true;
+    }
+    if (this.receiveShadow) {
+      obj.receiveShadow = true;
+    }
+  }
 };
 

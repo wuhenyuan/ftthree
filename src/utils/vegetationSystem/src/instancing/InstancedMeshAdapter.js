@@ -413,6 +413,10 @@ export default class InstancedMeshAdapter {
       { capacity, renderer: this.renderer }
     );
 
+    // 启用阴影 - InstancedMesh2 已自动创建支持 instancing 的 customDepthMaterial
+    instancedMesh.castShadow = true;
+    instancedMesh.receiveShadow = true;
+
     // Apply custom bounds if provided (fixes culling issues when instances are scattered far from origin)
     if (this.bounds) {
       if (!instancedMesh.geometry.boundingSphere) {
