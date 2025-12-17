@@ -357,7 +357,8 @@ export default class SkyManager extends BaseProxy {
           material instanceof MeshReflectorMaterial ||
           material instanceof MultiAlphaChannelMaterial ||
           material instanceof MeshGlossMaterial ||
-          material.isSpriteMaterial
+          material.isSpriteMaterial ||
+          typeof material.addEventListener !== 'function' // 过滤非标准材质
         ) {
           return;
         }

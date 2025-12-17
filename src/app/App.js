@@ -842,7 +842,7 @@ class App {
       projectVideo = [],
       particle = [],
       pointClouds = [],
-      vegetation = []
+      vegetations = []
     } = params;
 
     const loading = res => {
@@ -868,7 +868,7 @@ class App {
     if (this.simple3D.enabled) {
       nonProjectVideoObjects = icons;
     } else {
-      nonProjectVideoObjects = vegetation
+      nonProjectVideoObjects = [...vegetations]
         .concat(models)
         .concat(tileSets)
         .concat(guassians)

@@ -12,8 +12,8 @@ class ConfigValidator {
     static validateLayerConfig(config, layerId = 'unknown') {
         const errors = [];
 
-        // 验证 presets（允许为空或不存在，系统会使用默认值）
-        if (config.presets !== undefined) {
+        // 验证 presets（允许为空、null 或不存在，系统会使用默认值）
+        if (config.presets !== undefined && config.presets !== null) {
             if (!Array.isArray(config.presets)) {
                 errors.push('presets must be an array');
             } else if (config.presets.length > 0) {
