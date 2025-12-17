@@ -24,7 +24,7 @@ export default class MirrorStyle extends StandardStyle {
     this._color = null; // 颜色
     this._targetId = null; // 目标id 在共享材质时使用
     this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是min:[32-2048] max:[32-2048] , 默认[512, 512]
-    this._depthScale = null;  // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
+    this._depthScale = null; // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
     this._depthThreshold = null; // [min, max]深度范围 min=>[0,2] max=>[0,2]，默认[1,1.4]
     this._depthToBlurRatioBias = null; // 深度模糊比，远近影响模糊效果，范围[0-1], 默认0.5
 
@@ -167,50 +167,58 @@ export default class MirrorStyle extends StandardStyle {
 
   // 调整偏移 解决反射偏差问题
   adjustTranslate(target, normal) {
-    if (target.geometry?._signAdjustTranslate) return;
-    target.geometry._signAdjustTranslate = true;
-    target.geometry.computeBoundingBox();
-    const size = target.geometry.boundingBox.getSize(new Vector3());
-    const dimensions = ['x', 'y', 'z'];
-    const minDimension = dimensions.reduce(
-      (min, dim) => (size[dim] < size[min] ? dim : min),
-      dimensions[0]
-    );
+    if (target.geometry?._signAdjustTranslate && target._signAdjustTranslate) return;
 
-    const offset = target.geometry.boundingBox.min[minDimension];
+    if (!target.geometry._signAdjustTranslate) {
+      target.geometry.computeBoundingBox();
+      const size = target.geometry.boundingBox.getSize(new Vector3());
+      const dimensions = ['x', 'y', 'z'];
+      const minDimension = dimensions.reduce(
+        (min, dim) => (size[dim] < size[min] ? dim : min),
+        dimensions[0]
+      );
 
-    if (size[minDimension] < EPS) {
-      const _normal = normal.clone().multiplyScalar(offset * -1);
-      const _m1 = new Matrix4().makeTranslation(_normal);
-      target.geometry.applyMatrix4(_m1);
+      const offset = target.geometry.boundingBox.min[minDimension];
 
-      if (target.geometry.boundsTree) {
-        target.geometry.computeBoundsTree();
+      if (size[minDimension] < EPS) {
+        const _normal = normal.clone().multiplyScalar(offset * -1);
+        const _m1 = new Matrix4().makeTranslation(_normal);
+        target.geometry.applyMatrix4(_m1);
+
+        if (target.geometry.boundsTree) {
+          target.geometry.computeBoundsTree();
+        }
+
+        const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
+
+        const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+
+        const proxy = this.object.app.getObjectById(target.userData.__pId);
+
+        if (proxy) {
+          _normalL.multiplyScalar(offset);
+          target.__tempTranslateGroup = new Group();
+          target.__tempTranslateGroup.name = '__tempTranslateGroup';
+          const { parent } = target;
+          parent.add(target.__tempTranslateGroup);
+          target.__tempTranslateGroup.add(target);
+          target.__tempTranslateGroup.position.copy(_normalL);
+          target.geometry.__tempTranslateGroupPosition = target.__tempTranslateGroup.position;
+        }
       }
-
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
-
-      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
-
-      const proxy = this.object.app.getObjectById(target.userData.__pId);
-
-      if (proxy) {
-        // const { position } = proxy;
-        _normalL.multiplyScalar(offset);
-        target.__tempTranslateGroup = new Group();
-        target.__tempTranslateGroup.name = '__tempTranslateGroup';
-        const {parent} = target;
-        parent.add(target.__tempTranslateGroup); 
-        target.__tempTranslateGroup.add(target);
-        target.__tempTranslateGroup.position.copy(_normalL);
-        // 直接修改代码的坐标 会导致恢复的时候两次偏移导致坐标错乱
-        // proxy.position = [
-        //   position[0] + _normalL.x,
-        //   position[1] + _normalL.y,
-        //   position[2] + _normalL.z
-        // ];
-      }
+      target.geometry._signAdjustTranslate = true;
+    } else {
+      // 共享几何体
+      target.__tempTranslateGroup = new Group();
+      target.__tempTranslateGroup.name = '__tempTranslateGroup';
+      const { parent } = target;
+      parent.add(target.__tempTranslateGroup);
+      target.__tempTranslateGroup.add(target);
+      target.__tempTranslateGroup.position.copy(target.geometry.__tempTranslateGroupPosition);
     }
+
+    
+    target._signAdjustTranslate = true;
   }
 
   // 材质被切换后处理
@@ -418,7 +426,9 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   get depthToBlurRatioBias() {
-    return this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias;
+    return (
+      this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias
+    );
   }
 
   /**
@@ -441,9 +451,13 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   get depthThreshold() {
-    return this._depthThreshold || [this.object.node?.material?.reflectorProps.minDepthThreshold, this.object.node?.material?.reflectorProps.maxDepthThreshold];
+    return (
+      this._depthThreshold || [
+        this.object.node?.material?.reflectorProps.minDepthThreshold,
+        this.object.node?.material?.reflectorProps.maxDepthThreshold
+      ]
+    );
   }
-
 
   applyUpate() {
     if (!this.signRegistUpdate) {
