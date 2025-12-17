@@ -196,56 +196,56 @@ export default class MirrorStyle extends StandardStyle {
 
   // 调整偏移 解决反射偏差问题
   adjustTranslate(target) {
-    if (target.geometry?._signAdjustTranslate && target._signAdjustTranslate) return;
-    if (!target.geometry?._signAdjustTranslate) {
-      target.geometry._signAdjustTranslate = true;
-      target.geometry.computeBoundingBox();
-      const size = target.geometry.boundingBox.getSize(new Vector3());
-      const dimensions = ['x', 'y', 'z'];
-      // 查找尺寸最小维度
-      const minDimension = dimensions.reduce(
-        (min, dim) => (size[dim] < size[min] ? dim : min),
-        dimensions[0]
-      );
+    if (target.geometry?._signAdjustTranslate) return;
+    // if (!target.geometry?._signAdjustTranslate) {
+    target.geometry = target.geometry.clone();
+    target.geometry._signAdjustTranslate = true;
+    target.geometry.computeBoundingBox();
+    const size = target.geometry.boundingBox.getSize(new Vector3());
+    const dimensions = ['x', 'y', 'z'];
+    // 查找尺寸最小维度
+    const minDimension = dimensions.reduce(
+      (min, dim) => (size[dim] < size[min] ? dim : min),
+      dimensions[0]
+    );
 
-      const offset = target.geometry.boundingBox.min[minDimension];
+    const offset = target.geometry.boundingBox.min[minDimension];
 
-      if (size[minDimension] < 0.0005) {
-        const translation = new Vector3();
-        translation[minDimension] = -offset;
-        target.geometry.translate(translation.x, translation.y, translation.z);
+    if (size[minDimension] < 0.0005) {
+      const translation = new Vector3();
+      translation[minDimension] = -offset;
+      target.geometry.translate(translation.x, translation.y, translation.z);
 
-        if (target.geometry.boundsTree) {
-          target.geometry.computeBoundsTree();
-        }
-
-        const _normalL = translation.clone().normalize();
-
-        const proxy = this.object.app.getObjectById(target.userData.__pId);
-
-        if (proxy) {
-          _normalL.multiplyScalar(offset);
-          _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
-
-          target.__tempTranslateGroup = new Group();
-          target.__tempTranslateGroup.name = '__tempTranslateGroup';
-          const { parent } = target;
-          parent.add(target.__tempTranslateGroup);
-          target.__tempTranslateGroup.add(target);
-          target.__tempTranslateGroup.position.copy(_normalL);
-          target.geometry.__tempTranslateGroupPosition = target.__tempTranslateGroup.position.clone();
-        }
+      if (target.geometry.boundsTree) {
+        target.geometry.computeBoundsTree();
       }
-    } else {
-      target._signAdjustTranslate = true;
-      target.__tempTranslateGroup = new Group();
-      target.__tempTranslateGroup.name = '__tempTranslateGroup';
-      const { parent } = target;
-      parent.add(target.__tempTranslateGroup);
-      target.__tempTranslateGroup.add(target);
-      target.__tempTranslateGroup.position.copy(target.geometry.__tempTranslateGroupPosition);
+
+      const _normalL = translation.clone().normalize();
+
+      const proxy = this.object.app.getObjectById(target.userData.__pId);
+
+      if (proxy) {
+        _normalL.multiplyScalar(offset);
+        _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
+
+        target.__tempTranslateGroup = new Group();
+        target.__tempTranslateGroup.name = '__tempTranslateGroup';
+        const { parent } = target;
+        parent.add(target.__tempTranslateGroup);
+        target.__tempTranslateGroup.add(target);
+        target.__tempTranslateGroup.position.copy(_normalL);
+        // target.geometry.__tempTranslateGroupPosition = target.__tempTranslateGroup.position.clone();
+      }
     }
-    
+    // } else {
+    //   target._signAdjustTranslate = true;
+    //   target.__tempTranslateGroup = new Group();
+    //   target.__tempTranslateGroup.name = '__tempTranslateGroup';
+    //   const { parent } = target;
+    //   parent.add(target.__tempTranslateGroup);
+    //   target.__tempTranslateGroup.add(target);
+    //   target.__tempTranslateGroup.position.copy(target.geometry.__tempTranslateGroupPosition);
+    // }
   }
 
   // 材质被切换后处理
