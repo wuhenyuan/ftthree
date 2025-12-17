@@ -195,13 +195,14 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   // 调整偏移 解决反射偏差问题
-   adjustTranslate(target, normal) {
+  adjustTranslate(target) {
     if (target.geometry?._signAdjustTranslate && target._signAdjustTranslate) return;
-
-    if (!target.geometry._signAdjustTranslate) {
+    if (target.geometry?._signAdjustTranslate) {
+      target.geometry._signAdjustTranslate = true;
       target.geometry.computeBoundingBox();
       const size = target.geometry.boundingBox.getSize(new Vector3());
       const dimensions = ['x', 'y', 'z'];
+      // 查找尺寸最小维度
       const minDimension = dimensions.reduce(
         (min, dim) => (size[dim] < size[min] ? dim : min),
         dimensions[0]
@@ -209,35 +210,34 @@ export default class MirrorStyle extends StandardStyle {
 
       const offset = target.geometry.boundingBox.min[minDimension];
 
-      if (size[minDimension] < EPS) {
-        const _normal = normal.clone().multiplyScalar(offset * -1);
-        const _m1 = new Matrix4().makeTranslation(_normal);
-        target.geometry.applyMatrix4(_m1);
+      if (size[minDimension] < 0.0005) {
+        const translation = new Vector3();
+        translation[minDimension] = -offset;
+        target.geometry.translate(translation.x, translation.y, translation.z);
 
         if (target.geometry.boundsTree) {
           target.geometry.computeBoundsTree();
         }
 
-        const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
-
-        const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+        const _normalL = translation.clone().normalize();
 
         const proxy = this.object.app.getObjectById(target.userData.__pId);
 
         if (proxy) {
           _normalL.multiplyScalar(offset);
+          _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
+
           target.__tempTranslateGroup = new Group();
           target.__tempTranslateGroup.name = '__tempTranslateGroup';
           const { parent } = target;
           parent.add(target.__tempTranslateGroup);
           target.__tempTranslateGroup.add(target);
           target.__tempTranslateGroup.position.copy(_normalL);
-          target.geometry.__tempTranslateGroupPosition = target.__tempTranslateGroup.position;
+          target.geometry.__tempTranslateGroupPosition = target.__tempTranslateGroup.position.clone();
         }
       }
-      target.geometry._signAdjustTranslate = true;
     } else {
-      // 共享几何体
+      target._signAdjustTranslate = true;
       target.__tempTranslateGroup = new Group();
       target.__tempTranslateGroup.name = '__tempTranslateGroup';
       const { parent } = target;
@@ -245,9 +245,7 @@ export default class MirrorStyle extends StandardStyle {
       target.__tempTranslateGroup.add(target);
       target.__tempTranslateGroup.position.copy(target.geometry.__tempTranslateGroupPosition);
     }
-
     
-    target._signAdjustTranslate = true;
   }
 
   // 材质被切换后处理
