@@ -26,7 +26,7 @@ export default class ModelProxy extends EffectProxy {
 
     this.isInstanced = false; // 是否实例化版本
 
-    this._performance = app.performance; // 性能合并选项
+    this._performance = app.performanceConfig; // 性能合并选项
 
     this.saveParent = null;
 

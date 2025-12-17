@@ -38,7 +38,7 @@ export default class ObjectManager {
   constructor(app) {
     this.app = app;
     this._publishQuality = app.publishQuality; // 发布质量选择
-    this._performance = app.performance; // 性能合并选项
+    this._performance = app.performanceConfig; // 性能合并选项
     /**
      * @description 场景对象树
      * @type {Map}
@@ -429,6 +429,8 @@ export default class ObjectManager {
   addObject(object, parent = undefined) {
     if (!object || !object.node) return;
     if (!object) return;
+    // 标记场景统计需要更新
+    if (this.app.performance) this.app.performance.markSceneStatsDirty();
     if (parent && parent.add && object.node?.parent !== parent) {
       // 外部显式指定了父节点（例如 LayerProxy），先挂到指定父节点
       parent.add(object.node);
@@ -601,6 +603,8 @@ export default class ObjectManager {
    * @param  {object} object - proxyObject
    */
   removeObject(object) {
+    // 标记场景统计需要更新
+    if (this.app.performance) this.app.performance.markSceneStatsDirty();
     if (object && object.isProxy) {
       // Layer 内的节点删除时，需要同步从 CSS3D 注册表中移除
       this.layerCss3dRegistry.untrackTree(object.node);

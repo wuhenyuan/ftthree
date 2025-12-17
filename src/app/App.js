@@ -156,7 +156,7 @@ class App {
 
     this.sceneVersionId = params.sceneVersionId;
 
-    this.performance = environment.performance || undefined; // 是否合并或者实例化
+    this.performanceConfig = environment.performance || undefined; // 是否合并或者实例化
 
     this.inputManager = new InputManager(this);
 
@@ -264,6 +264,7 @@ class App {
     this.initFog(environment.fog);
 
     this.performance = new Performance({ renderer: this.renderer });
+    this.performance.scene = this.scene; // 传入场景用于统计
     this.performance.start();
     this.isFps = false;
 
