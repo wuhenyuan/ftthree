@@ -197,7 +197,7 @@ export default class MirrorStyle extends StandardStyle {
   // 调整偏移 解决反射偏差问题
   adjustTranslate(target) {
     if (target.geometry?._signAdjustTranslate && target._signAdjustTranslate) return;
-    if (target.geometry?._signAdjustTranslate) {
+    if (!target.geometry?._signAdjustTranslate) {
       target.geometry._signAdjustTranslate = true;
       target.geometry.computeBoundingBox();
       const size = target.geometry.boundingBox.getSize(new Vector3());
