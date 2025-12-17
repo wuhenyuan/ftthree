@@ -5,11 +5,10 @@ export default class Performance {
     this.renderer = opts.renderer;
     this.scene = null; // 需要在 App 中设置
 
-    // FPS 相关
-    let e = Date.now();
-    let t = e;
-    let i = 0;
-    let n = 0;
+    // FPS 相关 - 使用 performance.now() 更精确
+    let prevTime = performance.now();
+    let frames = 0;
+    let fps = 0;
 
     // 场景统计（只在场景变化时更新）
     this._sceneStats = {
@@ -20,23 +19,24 @@ export default class Performance {
     this._sceneStatsDirty = true; // 标记是否需要重新统计
 
     this.start = () => {
-      e = Date.now();
+      prevTime = performance.now();
+      frames = 0;
     };
 
-    this.stop = () => {
-      i++;
-      const now = Date.now();
-      if (now >= t + 1000) {
-        n = Math.round((1000 * i) / (now - t));
-        t = now;
-        i = 0;
-      }
-      return now;
-    };
-
+    // 每帧调用，累计帧数并计算 FPS
     this.update = () => {
-      e = this.stop();
+      frames++;
+      const now = performance.now();
+      // 每秒更新一次 FPS
+      if (now >= prevTime + 1000) {
+        fps = Math.round((frames * 1000) / (now - prevTime));
+        prevTime = now;
+        frames = 0;
+      }
     };
+
+    // 获取当前 FPS 值
+    this.getFps = () => fps;
 
     // 初始值（主渲染前记录）
     this._startRenderStats = {
@@ -96,10 +96,10 @@ export default class Performance {
       // 如果需要，更新场景统计
       this.updateSceneStats();
 
-      const faces = Math.floor(this._sceneStats.triangles)
+      const faces = Math.floor(this._sceneStats.triangles);
 
       const info = {
-        fps: n,
+        fps: fps,
         geometries: this.renderer.info.memory.geometries,
         textures: this.renderer.info.memory.textures,
         calls: Math.max(0, deltaCalls),
