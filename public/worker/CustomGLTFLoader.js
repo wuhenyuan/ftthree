@@ -326,7 +326,7 @@ class ObjectType {
   }
 
   clone(recursive) {
-    return new this.constructor(this.type).copy(this, recursive);
+    return new this.constructor(this.type, ).copy(this, recursive);
   }
 
   copy(source, recursive = true) {
@@ -336,6 +336,7 @@ class ObjectType {
     if (source.type === 'Texture') {
       this.offset = [...source.offset];
       this.repeat = [...source.repeat];
+      this.image = source.image;
 
       if (recursive === true && source.children) {
         for (let i = 0; i < source.children.length; i++) {
@@ -345,10 +346,10 @@ class ObjectType {
       }
 
       this.flipY = source.flipY;
-      texture.wrapS = source.wrapS;
-      texture.wrapT = source.wrapT;
-      texture.minFilter = source.minFilter;
-      texture.magFilter = source.magFilter;
+      this.wrapS = source.wrapS;
+      this.wrapT = source.wrapT;
+      this.minFilter = source.minFilter;
+      this.magFilter = source.magFilter;
     } else if (source.type.includes(`Material`)) {
       this.normalScale = [...source.normalScale];
     } else if (source.type === 'Mesh') {
@@ -358,7 +359,7 @@ class ObjectType {
 
     this.userData = JSON.parse(JSON.stringify(source.userData));
 
-	// this.isClone = true;
+	  // this.isClone = true;
 
     return this;
   }
